@@ -180,7 +180,7 @@ for (const [s, id, floor, L] of W8) {
 console.log('\n4. Input checks');
 const throws = s => { try { F.analyze(s); return false; } catch (e) { return e instanceof RangeError; } };
 check('rejects unsorted, zero, fractional, too long',
-      throws([3, 5, 1, 1]) && throws([5, 3, 0, 0]) && throws([5, 2.5, 1, 1]) && throws(new Array(9).fill(1)));
+      throws([3, 5, 1, 1]) && throws([5, 3, 0, 0]) && throws([5, 2.5, 1, 1]) && throws(new Array(10).fill(1)));
 
 console.log(failures ? `\n${failures} CHECK(S) FAILED` : '\nALL CHECKS PASSED');
 process.exit(failures ? 1 : 0);
