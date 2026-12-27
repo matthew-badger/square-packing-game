@@ -129,7 +129,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .lang-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; }
 .lang-wrap svg { position: absolute; inset-inline-start: 13px; width: 18px; height: 18px; color: var(--ink-2); pointer-events: none; }
 .lang-pick {
-  height: 44px; min-width: 0; max-width: 17em; box-sizing: border-box; text-overflow: ellipsis;
+  height: 44px; min-width: 0; max-width: 15em; box-sizing: border-box; text-overflow: ellipsis;
   padding: 0; padding-inline: 38px 14px; border-radius: 22px; border: 1px solid var(--line-2);
   background: var(--surface); color: var(--ink); font: 700 15px var(--font-body);
 }
@@ -364,7 +364,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   .actions .btn.compact.primary .label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .actions .btn.compact.primary .arrow { margin-inline-start: 6px; font-size: inherit; }
   .status { min-height: 0; }
-  .lang-pick { max-width: 14.5em; }
+  .lang-pick { max-width: 13em; }
   .top-mode { display: none !important; }
   .menu-mode { display: flex !important; }
 }
@@ -571,7 +571,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       <p id="about-what"></p>
       <p id="about-papers"></p>
       <p id="about-source"></p>
-      <p id="about-langs"></p>
+      <p data-i18n="about.corrections"></p>
       <p id="about-privacy" data-i18n="about.privacy"></p>
       <p id="about-license"></p>
     </section>
@@ -1221,10 +1221,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     $('about-what').innerHTML = T('about.what');
     $('about-papers').innerHTML = T('about.papers', { a, b, c: link(ABOUT.catalog, 'square-packing-catalog') });
     $('about-source').innerHTML = T('about.source', { repo: link(ABOUT.repo, ABOUT.repo.replace(/^https:\/\//, '')) });
-    const drafts = I.codes().filter(c => !I.META[c].reviewed).map(c => I.META[c].name);
-    $('about-langs').textContent = !I.META[I.lang].reviewed ? T('about.draft')
-      : drafts.length ? T('about.drafts', { list: I.list(drafts) }) : '';
-    $('about-langs').hidden = !$('about-langs').textContent;
     const lic = T('about.license', { year: ABOUT.year, who: ABOUT.author });
     // no space after a full-width full stop (Chinese)
     $('about-license').textContent = lic + (/[。]$/.test(lic) ? '' : ' ') + T('about.fonts', { fonts: I.list(ABOUT.fonts) });
@@ -1244,12 +1240,12 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     renderLevelList();
     board.draw();
   }
-  // the menu lists each language in its own script; drafts carry their own word for "draft"
+  // the menu lists each language in its own script
   for (const code of I.codes()) {
     const o = document.createElement('option');
     o.value = code;
     o.lang = code;
-    o.textContent = I.label(code);
+    o.textContent = I.META[code].name;
     $('lang-pick').appendChild(o);
   }
   $('lang-pick').addEventListener('change', e => {

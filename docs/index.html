@@ -192,7 +192,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .lang-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; }
 .lang-wrap svg { position: absolute; inset-inline-start: 13px; width: 18px; height: 18px; color: var(--ink-2); pointer-events: none; }
 .lang-pick {
-  height: 44px; min-width: 0; max-width: 17em; box-sizing: border-box; text-overflow: ellipsis;
+  height: 44px; min-width: 0; max-width: 15em; box-sizing: border-box; text-overflow: ellipsis;
   padding: 0; padding-inline: 38px 14px; border-radius: 22px; border: 1px solid var(--line-2);
   background: var(--surface); color: var(--ink); font: 700 15px var(--font-body);
 }
@@ -427,7 +427,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   .actions .btn.compact.primary .label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .actions .btn.compact.primary .arrow { margin-inline-start: 6px; font-size: inherit; }
   .status { min-height: 0; }
-  .lang-pick { max-width: 14.5em; }
+  .lang-pick { max-width: 13em; }
   .top-mode { display: none !important; }
   .menu-mode { display: flex !important; }
 }
@@ -634,7 +634,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       <p id="about-what"></p>
       <p id="about-papers"></p>
       <p id="about-source"></p>
-      <p id="about-langs"></p>
+      <p data-i18n="about.corrections"></p>
       <p id="about-privacy" data-i18n="about.privacy"></p>
       <p id="about-license"></p>
     </section>
@@ -652,7 +652,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
  *
  * English lives here and is the reference.  Every other language is a file in src/lang/
  * that calls add(code, table, { name, reviewed }); a language not yet checked by a native
- * speaker is marked reviewed: false and the menu labels it as a draft.  Plurals use the
+ * speaker is marked reviewed: false, a note for contributors that the page does not show.  Plurals use the
  * browser's plural rules for the language (French and Hindi treat 0 as singular).
  * A language written right to left is added with dir: 'rtl'; its sums and formulas go through
  * ltr() so that they keep their order.
@@ -694,7 +694,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'strat.right': 'right',
     'list.sep': ', ',
     'list.and': ' and ',
-    'lang.draft': 'draft',
 
     // ---- header and menu
     'app.name': 'Square Packing',
@@ -859,8 +858,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> is the side of the smallest square frame that holds n given squares without overlap, their sides parallel to the frame. For up to nine squares there are exact formulas for L*<sub>n</sub>; the game computes every frame, hint and answer from them, with no search.',
     'about.papers': 'The formulas for up to eight squares are proved in two papers: {a} and {b}. The nine-square formula, with its 150 strategies, is from the {c} (CC BY 4.0).',
     'about.source': 'Source code, bug reports and corrections: {repo}.',
-    'about.draft': 'This translation is a draft awaiting review by a native speaker. Corrections are welcome on the project page.',
-    'about.drafts': 'Drafts awaiting review by native speakers: {list}. Corrections are welcome on the project page.',
+    'about.corrections': 'Are you a native speaker? Corrections to any translation are welcome on the project page.',
     'about.privacy': 'Your progress and settings stay in this browser. The page counts visits with Google Analytics; the game itself sends nothing.',
     'about.license': 'Code © {year} {who}, released under the MIT License.',
     'about.fonts': 'Fonts: {fonts}, under the SIL Open Font License.',
@@ -901,8 +899,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     add(code, table, meta) { STR[code] = table; META[code] = Object.assign({ name: code, reviewed: false }, meta); },
     /** Languages in menu order: English first, then by name. */
     codes() { return Object.keys(STR).sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : META[a].name.localeCompare(META[b].name))); },
-    /** The menu label: the language's own name, and its own word for "draft" if unreviewed. */
-    label(code) { const m = META[code]; return m.reviewed ? m.name : `${m.name} (${STR[code]['lang.draft']})`; },
     get lang() { return lang; },
     /** 'ltr' or 'rtl': the direction of the current language. */
     get dir() { return META[lang].dir || 'ltr'; },
@@ -936,7 +932,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const strategies = n => f(n, { one: 'استراتيجية واحدة', two: 'استراتيجيتان', few: `${n} استراتيجيات`, other: `${n} استراتيجية` });
 
   const ar = {
-    'lang.draft': 'مسودة',
     'strat.pair': 'الزوج',
     'strat.windowpane': 'النافذة',
     'strat.shelf': 'الرف',
@@ -1097,8 +1092,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': `${m('L*<sub>n</sub>')} هو ضلع أصغر إطار مربع يتسع لعدد n من المربعات المعطاة بلا تداخل، وأضلاعها موازية للإطار. توجد صيغ دقيقة لقيمة ${m('L*<sub>n</sub>')} حتى تسعة مربعات، ومنها تحسب اللعبة كل إطار وتلميح وحل، من دون بحث.`,
     'about.papers': 'الصيغ حتى ثمانية مربعات مبرهنة في ورقتين: {a} و{b}. أما صيغة المربعات التسعة باستراتيجياتها الـ150 فمن {c} (CC BY 4.0).',
     'about.source': `الشيفرة المصدرية والإبلاغ عن الأخطاء والتصحيحات: ${m('{repo}')}.`,
-    'about.draft': 'هذه الترجمة مسودة لم يراجعها بعد متحدث أصلي بالعربية. نرحب بالتصحيحات في صفحة المشروع.',
-    'about.drafts': 'مسودات تنتظر مراجعة متحدثين أصليين: {list}. نرحب بالتصحيحات في صفحة المشروع.',
+    'about.corrections': 'هل العربية لغتك الأم؟ نرحب بتصحيحاتك لهذه الترجمة في صفحة المشروع.',
     'about.privacy': `يبقى تقدمك وإعداداتك في هذا المتصفح. تحصي الصفحة الزيارات بواسطة ${m('Google Analytics')}، أما اللعبة نفسها فلا ترسل شيئًا.`,
     'about.license': `الشيفرة ${m('© {year} {who}')}، منشورة برخصة MIT.`,
     'about.fonts': `الخطوط: {fonts}، برخصة ${m('SIL Open Font License')}.`,
@@ -1123,7 +1117,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const bn = {
-    'lang.draft': 'খসড়া',
     'strat.pair': 'জোড়া',
     'strat.windowpane': 'জানালা',
     'strat.shelf': 'তাক',
@@ -1284,8 +1277,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> হলো সবচেয়ে ছোট সেই বর্গাকার ফ্রেমের বাহু, যাতে n-টি নির্দিষ্ট বর্গ একে অন্যের উপর না উঠে, ফ্রেমের সমান্তরালে বসে। নয়টি পর্যন্ত বর্গের জন্য L*<sub>n</sub>-এর সঠিক সূত্র আছে; খেলাটি প্রতিটি ফ্রেম, ইঙ্গিত ও সমাধান কোনো অনুসন্ধান ছাড়াই সেই সূত্র থেকে হিসাব করে।',
     'about.papers': 'আটটি পর্যন্ত বর্গের সূত্র দুটি গবেষণাপত্রে প্রমাণিত: {a} ও {b}। নয়টি বর্গের সূত্র, তার 150টি কৌশলসহ, {c} থেকে নেওয়া (CC BY 4.0)।',
     'about.source': 'সোর্স কোড, ত্রুটির খবর ও সংশোধন: {repo}।',
-    'about.draft': 'এই অনুবাদটি একটি খসড়া, এখনো কোনো মাতৃভাষী এটি যাচাই করেননি। প্রকল্পের পাতায় সংশোধন পাঠাতে পারেন।',
-    'about.drafts': 'মাতৃভাষীদের যাচাইয়ের অপেক্ষায় থাকা খসড়া: {list}। প্রকল্পের পাতায় সংশোধন পাঠাতে পারেন।',
+    'about.corrections': 'বাংলা কি আপনার মাতৃভাষা? এই অনুবাদের সংশোধন প্রকল্পের পাতায় পাঠাতে পারেন।',
     'about.privacy': 'আপনার অগ্রগতি ও সেটিংস শুধু এই ব্রাউজারেই থাকে। পাতাটি Google Analytics দিয়ে কতবার দেখা হলো তা গোনে; খেলাটি নিজে কিছু পাঠায় না।',
     'about.license': 'কোড © {year} {who}, MIT লাইসেন্সে প্রকাশিত।',
     'about.fonts': 'ফন্ট: {fonts}, SIL Open Font License-এর অধীনে।',
@@ -1310,7 +1302,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const pl = I.plural('de');
 
   const de = {
-    'lang.draft': 'Entwurf',
     'strat.pair': 'Paar',
     'strat.windowpane': 'Fenster',
     'strat.shelf': 'Regal',
@@ -1471,8 +1462,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> ist die Seite des kleinsten quadratischen Rahmens, der n gegebene Quadrate ohne Überlappung aufnimmt, mit Seiten parallel zum Rahmen. Für bis zu neun Quadrate gibt es exakte Formeln für L*<sub>n</sub>; das Spiel berechnet damit jeden Rahmen, jeden Tipp und jede Lösung, ganz ohne Suche.',
     'about.papers': 'Die Formeln für bis zu acht Quadrate sind in zwei Arbeiten bewiesen: {a} und {b}. Die Formel für neun Quadrate mit ihren 150 Strategien stammt aus dem {c} (CC BY 4.0).',
     'about.source': 'Quellcode, Fehlermeldungen und Korrekturen: {repo}.',
-    'about.draft': 'Diese Übersetzung ist ein Entwurf, den noch niemand mit Muttersprache Deutsch geprüft hat. Korrekturen sind auf der Projektseite willkommen.',
-    'about.drafts': 'Entwürfe, die noch muttersprachlich geprüft werden müssen: {list}. Korrekturen sind auf der Projektseite willkommen.',
+    'about.corrections': 'Ist Deutsch deine Muttersprache? Korrekturen an dieser Übersetzung sind auf der Projektseite willkommen.',
     'about.privacy': 'Dein Fortschritt und deine Einstellungen bleiben in diesem Browser. Die Seite zählt Besuche mit Google Analytics; das Spiel selbst sendet nichts.',
     'about.license': 'Code © {year} {who}, veröffentlicht unter der MIT-Lizenz.',
     'about.fonts': 'Schriften: {fonts}, unter der SIL Open Font License.',
@@ -1496,7 +1486,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
   const pl = I.plural('es');
   const es = {
-    'lang.draft': 'borrador',
     'strat.pair': 'par',
     'strat.windowpane': 'ventana',
     'strat.shelf': 'estante',
@@ -1654,8 +1643,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> es el lado del marco cuadrado más pequeño que contiene n cuadrados dados sin que se solapen, con los lados paralelos al marco. Para hasta nueve cuadrados hay fórmulas exactas de L*<sub>n</sub>; el juego calcula con ellas cada marco, cada pista y cada solución, sin búsqueda.',
     'about.papers': 'Las fórmulas para hasta ocho cuadrados se demuestran en dos artículos: {a} y {b}. La fórmula para nueve cuadrados, con sus 150 estrategias, procede de {c} (CC BY 4.0).',
     'about.source': 'Código fuente, avisos de errores y correcciones: {repo}.',
-    'about.draft': 'Esta traducción es un borrador pendiente de revisión por un hablante nativo. Las correcciones son bienvenidas en la página del proyecto.',
-    'about.drafts': 'Borradores pendientes de revisión por hablantes nativos: {list}. Las correcciones son bienvenidas en la página del proyecto.',
+    'about.corrections': '¿El español es tu lengua materna? Las correcciones a esta traducción son bienvenidas en la página del proyecto.',
     'about.privacy': 'Tu progreso y tus ajustes se guardan solo en este navegador. La página cuenta las visitas con Google Analytics; el juego en sí no envía nada.',
     'about.license': 'Código © {year} {who}, publicado con la licencia MIT.',
     'about.fonts': 'Tipografías: {fonts}, con la licencia SIL Open Font License.',
@@ -1680,7 +1668,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const pl = I.plural('fr');   // French counts 0 as singular: « 0 indice »
 
   const fr = {
-    'lang.draft': 'brouillon',
     'strat.pair': 'paire',
     'strat.windowpane': 'fenêtre',
     'strat.shelf': 'étagère',
@@ -1838,8 +1825,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> est le côté du plus petit cadre carré qui contient n carrés donnés sans chevauchement, côtés parallèles au cadre. Jusqu’à neuf carrés, des formules exactes donnent L*<sub>n</sub> ; le jeu en tire chaque cadre, chaque indice et chaque solution, sans recherche.',
     'about.papers': 'Les formules jusqu’à huit carrés sont démontrées dans deux articles : {a} et {b}. La formule pour neuf carrés, avec ses 150 stratégies, provient de {c} (CC BY 4.0).',
     'about.source': 'Code source, signalements et corrections : {repo}.',
-    'about.draft': 'Cette traduction est un brouillon en attente de relecture par un locuteur natif. Les corrections sont les bienvenues sur la page du projet.',
-    'about.drafts': 'Brouillons en attente de relecture par des locuteurs natifs : {list}. Les corrections sont les bienvenues sur la page du projet.',
+    'about.corrections': 'Le français est votre langue maternelle ? Les corrections de cette traduction sont les bienvenues sur la page du projet.',
     'about.privacy': 'Votre progression et vos réglages restent dans ce navigateur. La page compte les visites avec Google Analytics ; le jeu lui-même n’envoie rien.',
     'about.license': 'Code © {year} {who}, publié sous licence MIT.',
     'about.fonts': 'Polices : {fonts}, sous licence SIL Open Font License.',
@@ -1866,7 +1852,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const pl = I.plural('hi');   // Hindi counts 0 and 1 as singular
 
   const hi = {
-    'lang.draft': 'मसौदा',
     'strat.pair': 'जोड़ी',
     'strat.windowpane': 'खिड़की',
     'strat.shelf': 'ताक',
@@ -2024,8 +2009,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> उस सबसे छोटे वर्गाकार फ़्रेम की भुजा है जिसमें n दिए गए वर्ग बिना एक-दूसरे पर चढ़े समा जाते हैं, और उनकी भुजाएँ फ़्रेम के समांतर रहती हैं। नौ वर्गों तक L*<sub>n</sub> के सटीक सूत्र हैं; खेल हर फ़्रेम, हर संकेत और हर उत्तर इन्हीं सूत्रों से निकालता है, बिना किसी खोज के।',
     'about.papers': 'आठ वर्गों तक के सूत्र दो शोध-पत्रों में सिद्ध किए गए हैं: {a} और {b}। नौ वर्गों का सूत्र, अपनी 150 रणनीतियों सहित, {c} (CC BY 4.0) से लिया गया है।',
     'about.source': 'स्रोत कोड, त्रुटि-सूचनाएँ और सुधार: {repo}।',
-    'about.draft': 'यह अनुवाद एक मसौदा है, जिसकी किसी मूल भाषी द्वारा समीक्षा अभी बाकी है। सुधार प्रोजेक्ट पेज पर आमंत्रित हैं।',
-    'about.drafts': 'मूल भाषियों की समीक्षा की प्रतीक्षा में मसौदे: {list}। सुधार प्रोजेक्ट पेज पर आमंत्रित हैं।',
+    'about.corrections': 'क्या हिन्दी आपकी मातृभाषा है? इस अनुवाद में सुधार प्रोजेक्ट पेज पर आमंत्रित हैं।',
     'about.privacy': 'आपकी प्रगति और सेटिंग्स केवल इसी ब्राउज़र में रहती हैं। यह पृष्ठ Google Analytics से विज़िट गिनता है; खेल स्वयं कुछ नहीं भेजता।',
     'about.license': 'कोड © {year} {who}, MIT लाइसेंस के तहत जारी।',
     'about.fonts': 'फ़ॉन्ट: {fonts}, SIL Open Font License के तहत।',
@@ -2051,7 +2035,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const id = {
-    'lang.draft': 'draf',
     'strat.pair': 'pasangan',
     'strat.windowpane': 'jendela',
     'strat.shelf': 'rak',
@@ -2212,8 +2195,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> adalah sisi bingkai persegi terkecil yang memuat n persegi tertentu tanpa tumpang tindih, dengan sisi-sisi sejajar bingkai. Untuk hingga sembilan persegi ada rumus eksak bagi L*<sub>n</sub>; permainan ini menghitung setiap bingkai, petunjuk, dan jawaban dari rumus itu, tanpa pencarian.',
     'about.papers': 'Rumus untuk hingga delapan persegi dibuktikan dalam dua makalah: {a} dan {b}. Rumus sembilan persegi, dengan 150 strateginya, berasal dari {c} (CC BY 4.0).',
     'about.source': 'Kode sumber, laporan kesalahan, dan koreksi: {repo}.',
-    'about.draft': 'Terjemahan ini masih draf dan belum diperiksa oleh penutur asli. Koreksi dapat dikirim lewat halaman proyek.',
-    'about.drafts': 'Draf yang menunggu pemeriksaan penutur asli: {list}. Koreksi dapat dikirim lewat halaman proyek.',
+    'about.corrections': 'Apakah bahasa Indonesia bahasa ibumu? Koreksi untuk terjemahan ini dapat dikirim lewat halaman proyek.',
     'about.privacy': 'Kemajuan dan pengaturanmu hanya disimpan di peramban ini. Halaman ini menghitung kunjungan dengan Google Analytics; permainannya sendiri tidak mengirim apa pun.',
     'about.license': 'Kode © {year} {who}, dirilis dengan Lisensi MIT.',
     'about.fonts': 'Fon: {fonts}, dengan SIL Open Font License.',
@@ -2226,7 +2208,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'kb.returned': 'Persegi {s} kembali ke baki.',
     'kb.none': 'Pilih dulu sebuah persegi dengan tombol 1 sampai {n}.',
   };
-  I.add('id', id, { name: 'Indonesia', reviewed: false });
+  I.add('id', id, { name: 'Bahasa Indonesia', reviewed: false });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -2237,7 +2219,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const ja = {
-    'lang.draft': '下書き',
     'strat.pair': 'ペア',
     'strat.windowpane': '窓',
     'strat.shelf': '棚',
@@ -2398,8 +2379,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> は、与えられた n 個の正方形を、辺を枠と平行にして重ならずに入れられる最小の正方形の枠の一辺です。9個までの正方形には L*<sub>n</sub> の正確な公式があり、このゲームの枠、ヒント、答えはすべて、探索をせずにその公式から計算しています。',
     'about.papers': '8個までの公式は2本の論文 {a} と {b} で証明されています。9個の公式とその150通りの戦略は {c}（CC BY 4.0）によるものです。',
     'about.source': 'ソースコード、不具合の報告、訂正：{repo}',
-    'about.draft': 'この翻訳は下書きで、まだ母語話者の確認を受けていません。訂正はプロジェクトのページで受け付けています。',
-    'about.drafts': '母語話者の確認を待っている下書き：{list}。訂正はプロジェクトのページで受け付けています。',
+    'about.corrections': '日本語が母語の方へ：この翻訳の訂正をプロジェクトのページで受け付けています。',
     'about.privacy': '進み具合と設定は、このブラウザの中だけに保存されます。このページは Google Analytics で訪問数を数えていますが、ゲーム自体は何も送信しません。',
     'about.license': 'コード © {year} {who}。MITライセンスで公開しています。',
     'about.fonts': 'フォント：{fonts}（SIL Open Font License）。',
@@ -2424,7 +2404,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const pl = I.plural('pt-BR');
 
   const pt = {
-    'lang.draft': 'rascunho',
     'strat.pair': 'par',
     'strat.windowpane': 'janela',
     'strat.shelf': 'prateleira',
@@ -2582,8 +2561,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> é o lado da menor moldura quadrada que contém n quadrados dados sem sobreposição, com os lados paralelos à moldura. Para até nove quadrados há fórmulas exatas para L*<sub>n</sub>; o jogo calcula com elas cada moldura, cada dica e cada resposta, sem busca.',
     'about.papers': 'As fórmulas para até oito quadrados são demonstradas em dois artigos: {a} e {b}. A fórmula para nove quadrados, com suas 150 estratégias, vem de {c} (CC BY 4.0).',
     'about.source': 'Código-fonte, relatos de erros e correções: {repo}.',
-    'about.draft': 'Esta tradução é um rascunho que ainda aguarda revisão de um falante nativo. Correções são bem-vindas na página do projeto.',
-    'about.drafts': 'Rascunhos aguardando revisão de falantes nativos: {list}. Correções são bem-vindas na página do projeto.',
+    'about.corrections': 'O português é sua língua materna? Correções a esta tradução são bem-vindas na página do projeto.',
     'about.privacy': 'Seu progresso e suas configurações ficam só neste navegador. A página conta as visitas com o Google Analytics; o jogo em si não envia nada.',
     'about.license': 'Código © {year} {who}, publicado sob a licença MIT.',
     'about.fonts': 'Fontes: {fonts}, sob a licença SIL Open Font License.',
@@ -2611,7 +2589,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const strategies = n => `${n} ${f(n, { one: 'стратегия', few: 'стратегии', other: 'стратегий' })}`;
 
   const ru = {
-    'lang.draft': 'черновик',
     'strat.pair': 'пара',
     'strat.windowpane': 'окно',
     'strat.shelf': 'полка',
@@ -2772,8 +2749,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> — сторона наименьшей квадратной рамки, в которую n данных квадратов помещаются без наложений, со сторонами, параллельными рамке. Для девяти и менее квадратов есть точные формулы L*<sub>n</sub>; по ним игра вычисляет каждую рамку, подсказку и решение, без перебора.',
     'about.papers': 'Формулы для восьми и менее квадратов доказаны в двух статьях: {a} и {b}. Формула для девяти квадратов с её 150 стратегиями взята из {c} (CC BY 4.0).',
     'about.source': 'Исходный код, сообщения об ошибках и исправления: {repo}.',
-    'about.draft': 'Этот перевод — черновик, ещё не проверенный носителем языка. Исправления можно прислать через страницу проекта.',
-    'about.drafts': 'Черновики, ожидающие проверки носителями языка: {list}. Исправления можно прислать через страницу проекта.',
+    'about.corrections': 'Русский — ваш родной язык? Исправления к этому переводу можно прислать через страницу проекта.',
     'about.privacy': 'Ваши результаты и настройки хранятся только в этом браузере. Страница считает посещения с помощью Google Analytics; сама игра ничего не отправляет.',
     'about.license': 'Код © {year} {who}, распространяется по лицензии MIT.',
     'about.fonts': 'Шрифты: {fonts}, по лицензии SIL Open Font License.',
@@ -2799,7 +2775,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const pl = I.plural('ur'), m = I.ltr;
 
   const ur = {
-    'lang.draft': 'مسودہ',
     'strat.pair': 'جوڑی',
     'strat.windowpane': 'کھڑکی',
     'strat.shelf': 'شیلف',
@@ -2960,8 +2935,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': `${m('L*<sub>n</sub>')} اس سب سے چھوٹے مربع فریم کا ضلع ہے جس میں n دیے گئے مربع ایک دوسرے پر چڑھے بغیر آ جائیں، اور ان کے اضلاع فریم کے متوازی ہوں۔ نو مربعوں تک ${m('L*<sub>n</sub>')} کے درست فارمولے موجود ہیں؛ کھیل ہر فریم، اشارہ اور حل انہی سے نکالتا ہے، تلاش کے بغیر۔`,
     'about.papers': 'آٹھ مربعوں تک کے فارمولے دو مقالوں میں ثابت کیے گئے ہیں: {a} اور {b}۔ نو مربعوں کا فارمولا، اپنی 150 حکمتِ عملیوں کے ساتھ، {c} سے لیا گیا ہے (CC BY 4.0)۔',
     'about.source': `سورس کوڈ، خرابیوں کی اطلاع اور تصحیحات: ${m('{repo}')}`,
-    'about.draft': 'یہ ترجمہ ایک مسودہ ہے جسے ابھی کسی اہلِ زبان نے نہیں جانچا۔ تصحیحات پروجیکٹ کے صفحے پر خوش آمدید ہیں۔',
-    'about.drafts': 'اہلِ زبان کی جانچ کے منتظر مسودے: {list}۔ تصحیحات پروجیکٹ کے صفحے پر خوش آمدید ہیں۔',
+    'about.corrections': 'کیا اردو آپ کی مادری زبان ہے؟ اس ترجمے کی تصحیحات پروجیکٹ کے صفحے پر خوش آمدید ہیں۔',
     'about.privacy': `آپ کی پیش رفت اور ترتیبات اسی براؤزر میں رہتی ہیں۔ یہ صفحہ ${m('Google Analytics')} سے آمد گنتا ہے؛ کھیل خود کچھ نہیں بھیجتا۔`,
     'about.license': `کوڈ ${m('© {year} {who}')}، MIT لائسنس کے تحت جاری۔`,
     'about.fonts': `فونٹ: {fonts}، ${m('SIL Open Font License')} کے تحت۔`,
@@ -2985,7 +2959,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const zh = {
-    'lang.draft': '草稿',
     'strat.pair': '一对',
     'strat.windowpane': '田字格',
     'strat.shelf': '横排',
@@ -3143,8 +3116,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     'about.what': 'L*<sub>n</sub> 是能容纳 n 个给定正方形的最小正方形框的边长：正方形互不重叠，边与框平行。对至多九个正方形，L*<sub>n</sub> 有精确公式；游戏中的每个框、每条提示和每个答案都由这些公式算出，不做搜索。',
     'about.papers': '至多八个正方形的公式在两篇论文中得到证明：{a} 和 {b}。九个正方形的公式及其 150 种策略来自 {c}（CC BY 4.0）。',
     'about.source': '源代码、错误报告与更正：{repo}。',
-    'about.draft': '此译文为草稿，尚待母语者审阅。欢迎在项目页面提出更正。',
-    'about.drafts': '尚待母语者审阅的草稿：{list}。欢迎在项目页面提出更正。',
+    'about.corrections': '中文是您的母语吗？欢迎在项目页面提出对此译文的更正。',
     'about.privacy': '你的进度和设置只保存在本浏览器中。本页面使用 Google Analytics 统计访问量；游戏本身不发送任何数据。',
     'about.license': '代码 © {year} {who}，以 MIT 许可证发布。',
     'about.fonts': '字体：{fonts}，采用 SIL 开放字体许可证。',
@@ -6396,10 +6368,6 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     $('about-what').innerHTML = T('about.what');
     $('about-papers').innerHTML = T('about.papers', { a, b, c: link(ABOUT.catalog, 'square-packing-catalog') });
     $('about-source').innerHTML = T('about.source', { repo: link(ABOUT.repo, ABOUT.repo.replace(/^https:\/\//, '')) });
-    const drafts = I.codes().filter(c => !I.META[c].reviewed).map(c => I.META[c].name);
-    $('about-langs').textContent = !I.META[I.lang].reviewed ? T('about.draft')
-      : drafts.length ? T('about.drafts', { list: I.list(drafts) }) : '';
-    $('about-langs').hidden = !$('about-langs').textContent;
     const lic = T('about.license', { year: ABOUT.year, who: ABOUT.author });
     // no space after a full-width full stop (Chinese)
     $('about-license').textContent = lic + (/[。]$/.test(lic) ? '' : ' ') + T('about.fonts', { fonts: I.list(ABOUT.fonts) });
@@ -6419,12 +6387,12 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     renderLevelList();
     board.draw();
   }
-  // the menu lists each language in its own script; drafts carry their own word for "draft"
+  // the menu lists each language in its own script
   for (const code of I.codes()) {
     const o = document.createElement('option');
     o.value = code;
     o.lang = code;
-    o.textContent = I.label(code);
+    o.textContent = I.META[code].name;
     $('lang-pick').appendChild(o);
   }
   $('lang-pick').addEventListener('change', e => {

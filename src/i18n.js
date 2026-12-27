@@ -8,7 +8,7 @@
  *
  * English lives here and is the reference.  Every other language is a file in src/lang/
  * that calls add(code, table, { name, reviewed }); a language not yet checked by a native
- * speaker is marked reviewed: false and the menu labels it as a draft.  Plurals use the
+ * speaker is marked reviewed: false, a note for contributors that the page does not show.  Plurals use the
  * browser's plural rules for the language (French and Hindi treat 0 as singular).
  * A language written right to left is added with dir: 'rtl'; its sums and formulas go through
  * ltr() so that they keep their order.
@@ -50,7 +50,6 @@
     'strat.right': 'right',
     'list.sep': ', ',
     'list.and': ' and ',
-    'lang.draft': 'draft',
 
     // ---- header and menu
     'app.name': 'Square Packing',
@@ -215,8 +214,7 @@
     'about.what': 'L*<sub>n</sub> is the side of the smallest square frame that holds n given squares without overlap, their sides parallel to the frame. For up to nine squares there are exact formulas for L*<sub>n</sub>; the game computes every frame, hint and answer from them, with no search.',
     'about.papers': 'The formulas for up to eight squares are proved in two papers: {a} and {b}. The nine-square formula, with its 150 strategies, is from the {c} (CC BY 4.0).',
     'about.source': 'Source code, bug reports and corrections: {repo}.',
-    'about.draft': 'This translation is a draft awaiting review by a native speaker. Corrections are welcome on the project page.',
-    'about.drafts': 'Drafts awaiting review by native speakers: {list}. Corrections are welcome on the project page.',
+    'about.corrections': 'Are you a native speaker? Corrections to any translation are welcome on the project page.',
     'about.privacy': 'Your progress and settings stay in this browser. The page counts visits with Google Analytics; the game itself sends nothing.',
     'about.license': 'Code © {year} {who}, released under the MIT License.',
     'about.fonts': 'Fonts: {fonts}, under the SIL Open Font License.',
@@ -257,8 +255,6 @@
     add(code, table, meta) { STR[code] = table; META[code] = Object.assign({ name: code, reviewed: false }, meta); },
     /** Languages in menu order: English first, then by name. */
     codes() { return Object.keys(STR).sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : META[a].name.localeCompare(META[b].name))); },
-    /** The menu label: the language's own name, and its own word for "draft" if unreviewed. */
-    label(code) { const m = META[code]; return m.reviewed ? m.name : `${m.name} (${STR[code]['lang.draft']})`; },
     get lang() { return lang; },
     /** 'ltr' or 'rtl': the direction of the current language. */
     get dir() { return META[lang].dir || 'ltr'; },

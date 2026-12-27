@@ -5,7 +5,6 @@
   const pl = I.plural('fr');   // French counts 0 as singular: « 0 indice »
 
   const fr = {
-    'lang.draft': 'brouillon',
     'strat.pair': 'paire',
     'strat.windowpane': 'fenêtre',
     'strat.shelf': 'étagère',
@@ -163,8 +162,7 @@
     'about.what': 'L*<sub>n</sub> est le côté du plus petit cadre carré qui contient n carrés donnés sans chevauchement, côtés parallèles au cadre. Jusqu’à neuf carrés, des formules exactes donnent L*<sub>n</sub> ; le jeu en tire chaque cadre, chaque indice et chaque solution, sans recherche.',
     'about.papers': 'Les formules jusqu’à huit carrés sont démontrées dans deux articles : {a} et {b}. La formule pour neuf carrés, avec ses 150 stratégies, provient de {c} (CC BY 4.0).',
     'about.source': 'Code source, signalements et corrections : {repo}.',
-    'about.draft': 'Cette traduction est un brouillon en attente de relecture par un locuteur natif. Les corrections sont les bienvenues sur la page du projet.',
-    'about.drafts': 'Brouillons en attente de relecture par des locuteurs natifs : {list}. Les corrections sont les bienvenues sur la page du projet.',
+    'about.corrections': 'Le français est votre langue maternelle ? Les corrections de cette traduction sont les bienvenues sur la page du projet.',
     'about.privacy': 'Votre progression et vos réglages restent dans ce navigateur. La page compte les visites avec Google Analytics ; le jeu lui-même n’envoie rien.',
     'about.license': 'Code © {year} {who}, publié sous licence MIT.',
     'about.fonts': 'Polices : {fonts}, sous licence SIL Open Font License.',

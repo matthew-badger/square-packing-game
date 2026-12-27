@@ -110,7 +110,7 @@ for (const m of src.matchAll(/'([a-zA-Z]+\.[\w.]+)'/g)) if (I.has(m[1])) used.ad
 const dynamic = ['corner.ll', 'corner.lr', 'corner.ul', 'corner.ur', 'strat.pair', 'strat.windowpane', 'strat.shelf',
                  'strat.column', 'strat.top', 'strat.center', 'strat.right', 'kb.noRoom', 'kb.blocked'];
 check('keys built at run time exist', dynamic.every(k => I.has(k)));
-const unused = en.filter(k => !used.has(k) && !dynamic.includes(k) && !['list.sep', 'list.and', 'lang.draft'].includes(k));
+const unused = en.filter(k => !used.has(k) && !dynamic.includes(k) && !['list.sep', 'list.and'].includes(k));
 check('no unused keys', !unused.length, unused.join(' '));
 
 console.log('\n2. Every answer and hint renders in every language');

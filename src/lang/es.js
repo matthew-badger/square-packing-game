@@ -4,7 +4,6 @@
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
   const pl = I.plural('es');
   const es = {
-    'lang.draft': 'borrador',
     'strat.pair': 'par',
     'strat.windowpane': 'ventana',
     'strat.shelf': 'estante',
@@ -162,8 +161,7 @@
     'about.what': 'L*<sub>n</sub> es el lado del marco cuadrado más pequeño que contiene n cuadrados dados sin que se solapen, con los lados paralelos al marco. Para hasta nueve cuadrados hay fórmulas exactas de L*<sub>n</sub>; el juego calcula con ellas cada marco, cada pista y cada solución, sin búsqueda.',
     'about.papers': 'Las fórmulas para hasta ocho cuadrados se demuestran en dos artículos: {a} y {b}. La fórmula para nueve cuadrados, con sus 150 estrategias, procede de {c} (CC BY 4.0).',
     'about.source': 'Código fuente, avisos de errores y correcciones: {repo}.',
-    'about.draft': 'Esta traducción es un borrador pendiente de revisión por un hablante nativo. Las correcciones son bienvenidas en la página del proyecto.',
-    'about.drafts': 'Borradores pendientes de revisión por hablantes nativos: {list}. Las correcciones son bienvenidas en la página del proyecto.',
+    'about.corrections': '¿El español es tu lengua materna? Las correcciones a esta traducción son bienvenidas en la página del proyecto.',
     'about.privacy': 'Tu progreso y tus ajustes se guardan solo en este navegador. La página cuenta las visitas con Google Analytics; el juego en sí no envía nada.',
     'about.license': 'Código © {year} {who}, publicado con la licencia MIT.',
     'about.fonts': 'Tipografías: {fonts}, con la licencia SIL Open Font License.',

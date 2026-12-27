@@ -4,7 +4,6 @@
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const ja = {
-    'lang.draft': '下書き',
     'strat.pair': 'ペア',
     'strat.windowpane': '窓',
     'strat.shelf': '棚',
@@ -165,8 +164,7 @@
     'about.what': 'L*<sub>n</sub> は、与えられた n 個の正方形を、辺を枠と平行にして重ならずに入れられる最小の正方形の枠の一辺です。9個までの正方形には L*<sub>n</sub> の正確な公式があり、このゲームの枠、ヒント、答えはすべて、探索をせずにその公式から計算しています。',
     'about.papers': '8個までの公式は2本の論文 {a} と {b} で証明されています。9個の公式とその150通りの戦略は {c}（CC BY 4.0）によるものです。',
     'about.source': 'ソースコード、不具合の報告、訂正：{repo}',
-    'about.draft': 'この翻訳は下書きで、まだ母語話者の確認を受けていません。訂正はプロジェクトのページで受け付けています。',
-    'about.drafts': '母語話者の確認を待っている下書き：{list}。訂正はプロジェクトのページで受け付けています。',
+    'about.corrections': '日本語が母語の方へ：この翻訳の訂正をプロジェクトのページで受け付けています。',
     'about.privacy': '進み具合と設定は、このブラウザの中だけに保存されます。このページは Google Analytics で訪問数を数えていますが、ゲーム自体は何も送信しません。',
     'about.license': 'コード © {year} {who}。MITライセンスで公開しています。',
     'about.fonts': 'フォント：{fonts}（SIL Open Font License）。',

@@ -15,8 +15,7 @@ Twelve translations are drafts that no native speaker has checked yet: Arabic (M
 Standard), Bengali, French, German, Hindi, Indonesian, Japanese, Portuguese (Brazilian),
 Russian, Simplified Chinese, Spanish (neutral Latin American, as used in Mexico) and Urdu.
 The game is written for a general audience, so plain, friendly wording matters
-more than technical precision, except in the Advanced answer panel. The menu marks each one as a draft in
-its own language.
+more than technical precision, except in the Advanced answer panel.
 
 There are two ways to review one.
 
@@ -31,8 +30,7 @@ There are two ways to review one.
   checks that every key is present and that every answer and hint renders.
 
 When a native speaker has approved a language, set `reviewed: true` at the end of its file.
-The draft label then disappears from the menu and the About section, and the reviewer is
-credited in the README.
+The page looks the same either way; the reviewer is credited in the README.
 
 ## Adding a language
 

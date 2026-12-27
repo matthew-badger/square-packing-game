@@ -4,7 +4,6 @@
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const zh = {
-    'lang.draft': '草稿',
     'strat.pair': '一对',
     'strat.windowpane': '田字格',
     'strat.shelf': '横排',
@@ -162,8 +161,7 @@
     'about.what': 'L*<sub>n</sub> 是能容纳 n 个给定正方形的最小正方形框的边长：正方形互不重叠，边与框平行。对至多九个正方形，L*<sub>n</sub> 有精确公式；游戏中的每个框、每条提示和每个答案都由这些公式算出，不做搜索。',
     'about.papers': '至多八个正方形的公式在两篇论文中得到证明：{a} 和 {b}。九个正方形的公式及其 150 种策略来自 {c}（CC BY 4.0）。',
     'about.source': '源代码、错误报告与更正：{repo}。',
-    'about.draft': '此译文为草稿，尚待母语者审阅。欢迎在项目页面提出更正。',
-    'about.drafts': '尚待母语者审阅的草稿：{list}。欢迎在项目页面提出更正。',
+    'about.corrections': '中文是您的母语吗？欢迎在项目页面提出对此译文的更正。',
     'about.privacy': '你的进度和设置只保存在本浏览器中。本页面使用 Google Analytics 统计访问量；游戏本身不发送任何数据。',
     'about.license': '代码 © {year} {who}，以 MIT 许可证发布。',
     'about.fonts': '字体：{fonts}，采用 SIL 开放字体许可证。',

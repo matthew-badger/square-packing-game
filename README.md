@@ -19,12 +19,11 @@ no server: the fonts are inlined, and progress and settings are kept in the brow
 storage. The only network request is the Google Analytics tag in `src/page.html`, which
 counts visits.
 
-Languages: English, plus drafts in Arabic, Bengali, French, German, Hindi, Indonesian,
-Japanese, Portuguese (Brazilian), Russian, Simplified Chinese, Spanish (Latin American) and
-Urdu. Arabic and Urdu are laid out from right to left. The game starts in the browser's language and remembers a
-choice made from the globe menu at the top; a draft is labelled as such in its own language
-until a native speaker has reviewed it. See [CONTRIBUTING.md](CONTRIBUTING.md) to review or
-add a language.
+Languages: English, Arabic, Bengali, French, German, Hindi, Indonesian, Japanese, Portuguese
+(Brazilian), Russian, Simplified Chinese, Spanish (Latin American) and Urdu. Arabic and Urdu
+are laid out from right to left. The game starts in the browser's language and remembers a
+choice made from the globe menu at the top. Corrections from native speakers are welcome:
+see [CONTRIBUTING.md](CONTRIBUTING.md), which also says how to add a language.
 
 ## Playing
 

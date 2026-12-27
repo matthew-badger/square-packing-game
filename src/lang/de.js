@@ -5,7 +5,6 @@
   const pl = I.plural('de');
 
   const de = {
-    'lang.draft': 'Entwurf',
     'strat.pair': 'Paar',
     'strat.windowpane': 'Fenster',
     'strat.shelf': 'Regal',
@@ -166,8 +165,7 @@
     'about.what': 'L*<sub>n</sub> ist die Seite des kleinsten quadratischen Rahmens, der n gegebene Quadrate ohne Überlappung aufnimmt, mit Seiten parallel zum Rahmen. Für bis zu neun Quadrate gibt es exakte Formeln für L*<sub>n</sub>; das Spiel berechnet damit jeden Rahmen, jeden Tipp und jede Lösung, ganz ohne Suche.',
     'about.papers': 'Die Formeln für bis zu acht Quadrate sind in zwei Arbeiten bewiesen: {a} und {b}. Die Formel für neun Quadrate mit ihren 150 Strategien stammt aus dem {c} (CC BY 4.0).',
     'about.source': 'Quellcode, Fehlermeldungen und Korrekturen: {repo}.',
-    'about.draft': 'Diese Übersetzung ist ein Entwurf, den noch niemand mit Muttersprache Deutsch geprüft hat. Korrekturen sind auf der Projektseite willkommen.',
-    'about.drafts': 'Entwürfe, die noch muttersprachlich geprüft werden müssen: {list}. Korrekturen sind auf der Projektseite willkommen.',
+    'about.corrections': 'Ist Deutsch deine Muttersprache? Korrekturen an dieser Übersetzung sind auf der Projektseite willkommen.',
     'about.privacy': 'Dein Fortschritt und deine Einstellungen bleiben in diesem Browser. Die Seite zählt Besuche mit Google Analytics; das Spiel selbst sendet nichts.',
     'about.license': 'Code © {year} {who}, veröffentlicht unter der MIT-Lizenz.',
     'about.fonts': 'Schriften: {fonts}, unter der SIL Open Font License.',

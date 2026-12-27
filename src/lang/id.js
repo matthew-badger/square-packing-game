@@ -5,7 +5,6 @@
   const I = typeof module !== 'undefined' && module.exports ? require('../i18n.js') : root.SPI18n;
 
   const id = {
-    'lang.draft': 'draf',
     'strat.pair': 'pasangan',
     'strat.windowpane': 'jendela',
     'strat.shelf': 'rak',
@@ -166,8 +165,7 @@
     'about.what': 'L*<sub>n</sub> adalah sisi bingkai persegi terkecil yang memuat n persegi tertentu tanpa tumpang tindih, dengan sisi-sisi sejajar bingkai. Untuk hingga sembilan persegi ada rumus eksak bagi L*<sub>n</sub>; permainan ini menghitung setiap bingkai, petunjuk, dan jawaban dari rumus itu, tanpa pencarian.',
     'about.papers': 'Rumus untuk hingga delapan persegi dibuktikan dalam dua makalah: {a} dan {b}. Rumus sembilan persegi, dengan 150 strateginya, berasal dari {c} (CC BY 4.0).',
     'about.source': 'Kode sumber, laporan kesalahan, dan koreksi: {repo}.',
-    'about.draft': 'Terjemahan ini masih draf dan belum diperiksa oleh penutur asli. Koreksi dapat dikirim lewat halaman proyek.',
-    'about.drafts': 'Draf yang menunggu pemeriksaan penutur asli: {list}. Koreksi dapat dikirim lewat halaman proyek.',
+    'about.corrections': 'Apakah bahasa Indonesia bahasa ibumu? Koreksi untuk terjemahan ini dapat dikirim lewat halaman proyek.',
     'about.privacy': 'Kemajuan dan pengaturanmu hanya disimpan di peramban ini. Halaman ini menghitung kunjungan dengan Google Analytics; permainannya sendiri tidak mengirim apa pun.',
     'about.license': 'Kode © {year} {who}, dirilis dengan Lisensi MIT.',
     'about.fonts': 'Fon: {fonts}, dengan SIL Open Font License.',
@@ -180,5 +178,5 @@
     'kb.returned': 'Persegi {s} kembali ke baki.',
     'kb.none': 'Pilih dulu sebuah persegi dengan tombol 1 sampai {n}.',
   };
-  I.add('id', id, { name: 'Indonesia', reviewed: false });
+  I.add('id', id, { name: 'Bahasa Indonesia', reviewed: false });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

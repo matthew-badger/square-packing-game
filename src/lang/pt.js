@@ -5,7 +5,6 @@
   const pl = I.plural('pt-BR');
 
   const pt = {
-    'lang.draft': 'rascunho',
     'strat.pair': 'par',
     'strat.windowpane': 'janela',
     'strat.shelf': 'prateleira',
@@ -163,8 +162,7 @@
     'about.what': 'L*<sub>n</sub> é o lado da menor moldura quadrada que contém n quadrados dados sem sobreposição, com os lados paralelos à moldura. Para até nove quadrados há fórmulas exatas para L*<sub>n</sub>; o jogo calcula com elas cada moldura, cada dica e cada resposta, sem busca.',
     'about.papers': 'As fórmulas para até oito quadrados são demonstradas em dois artigos: {a} e {b}. A fórmula para nove quadrados, com suas 150 estratégias, vem de {c} (CC BY 4.0).',
     'about.source': 'Código-fonte, relatos de erros e correções: {repo}.',
-    'about.draft': 'Esta tradução é um rascunho que ainda aguarda revisão de um falante nativo. Correções são bem-vindas na página do projeto.',
-    'about.drafts': 'Rascunhos aguardando revisão de falantes nativos: {list}. Correções são bem-vindas na página do projeto.',
+    'about.corrections': 'O português é sua língua materna? Correções a esta tradução são bem-vindas na página do projeto.',
     'about.privacy': 'Seu progresso e suas configurações ficam só neste navegador. A página conta as visitas com o Google Analytics; o jogo em si não envia nada.',
     'about.license': 'Código © {year} {who}, publicado sob a licença MIT.',
     'about.fonts': 'Fontes: {fonts}, sob a licença SIL Open Font License.',
