@@ -364,7 +364,8 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   .actions .btn.compact.primary .label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .actions .btn.compact.primary .arrow { margin-inline-start: 6px; font-size: inherit; }
   .status { min-height: 0; }
-  .lang-pick { max-width: 13em; }
+  .lang-pick { max-width: 15em; }
+  @media (max-width: 350px) { .lang-pick { max-width: calc(100vw - 136px); } }   /* one row on the smallest phones */
   .top-mode { display: none !important; }
   .menu-mode { display: flex !important; }
 }
