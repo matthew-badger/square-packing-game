@@ -158,7 +158,7 @@
     'about.source': 'Code source, signalements et corrections : {repo}.',
     'about.draft': 'Cette traduction est un brouillon en attente de relecture par un locuteur natif. Les corrections sont les bienvenues sur la page du projet.',
     'about.drafts': 'Brouillons en attente de relecture par des locuteurs natifs : {list}. Les corrections sont les bienvenues sur la page du projet.',
-    'about.privacy': 'Votre progression et vos réglages restent dans ce navigateur. Le jeu n’envoie rien et ne charge rien depuis d’autres sites.',
+    'about.privacy': 'Votre progression et vos réglages restent dans ce navigateur. La page compte les visites avec Google Analytics ; le jeu lui-même n’envoie rien.',
     'about.license': 'Code © {year} {who}, publié sous licence MIT.',
     'about.fonts': 'Polices : {fonts}, sous licence SIL Open Font License.',
 

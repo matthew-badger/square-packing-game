@@ -157,7 +157,7 @@
     'about.source': 'Código fuente, avisos de errores y correcciones: {repo}.',
     'about.draft': 'Esta traducción es un borrador pendiente de revisión por un hablante nativo. Las correcciones son bienvenidas en la página del proyecto.',
     'about.drafts': 'Borradores pendientes de revisión por hablantes nativos: {list}. Las correcciones son bienvenidas en la página del proyecto.',
-    'about.privacy': 'Tu progreso y tus ajustes se guardan solo en este navegador. El juego no envía nada ni carga nada de otros sitios.',
+    'about.privacy': 'Tu progreso y tus ajustes se guardan solo en este navegador. La página cuenta las visitas con Google Analytics; el juego en sí no envía nada.',
     'about.license': 'Código © {year} {who}, publicado con la licencia MIT.',
     'about.fonts': 'Tipografías: {fonts}, con la licencia SIL Open Font License.',
 

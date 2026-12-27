@@ -157,7 +157,7 @@
     'about.source': '源代码、错误报告与更正：{repo}。',
     'about.draft': '此译文为草稿，尚待母语者审阅。欢迎在项目页面提出更正。',
     'about.drafts': '尚待母语者审阅的草稿：{list}。欢迎在项目页面提出更正。',
-    'about.privacy': '你的进度和设置只保存在本浏览器中。游戏不发送任何数据，也不从其他网站加载任何内容。',
+    'about.privacy': '你的进度和设置只保存在本浏览器中。本页面使用 Google Analytics 统计访问量；游戏本身不发送任何数据。',
     'about.license': '代码 © {year} {who}，以 MIT 许可证发布。',
     'about.fonts': '字体：{fonts}，采用 SIL 开放字体许可证。',
 

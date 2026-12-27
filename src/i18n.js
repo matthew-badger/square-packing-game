@@ -197,7 +197,7 @@
     'about.source': 'Source code, bug reports and corrections: {repo}.',
     'about.draft': 'This translation is a draft awaiting review by a native speaker. Corrections are welcome on the project page.',
     'about.drafts': 'Drafts awaiting review by native speakers: {list}. Corrections are welcome on the project page.',
-    'about.privacy': 'Your progress and settings stay in this browser. The game sends nothing and loads nothing from other sites.',
+    'about.privacy': 'Your progress and settings stay in this browser. The page counts visits with Google Analytics; the game itself sends nothing.',
     'about.license': 'Code © {year} {who}, released under the MIT License.',
     'about.fonts': 'Fonts: {fonts}, under the SIL Open Font License.',
 
