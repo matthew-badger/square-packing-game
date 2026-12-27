@@ -386,7 +386,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
 
   <main>
     <section class="lead" aria-labelledby="goal">
-      <div class="level-line"><span id="level-label"></span><span class="stars" id="stars" role="img"></span></div>
+      <div class="level-line"><span id="level-label"></span><span class="stars" id="stars" role="img"></span><span id="rating" aria-hidden="true"></span></div>
       <h2 class="goal" id="goal"></h2>
       <p class="goal-sub" id="goal-sub"></p>
       <button type="button" class="text-btn" id="builds-on" hidden></button>
@@ -564,6 +564,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
 <script>/*INLINE:reveal.js*/</script>
 <script>/*INLINE:bank.js*/</script>
 <script>/*INLINE:serve.js*/</script>
+<script>/*INLINE:ratings.js*/</script>
 <script>/*INLINE:levels.js*/</script>
 <script>/*INLINE:progress.js*/</script>
 <script>
@@ -605,7 +606,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   // the attempt (progress.js: hints used, answer seen, solved) and how many hints are on screen
   const newPuzzleState = () => Object.assign(PG.newAttempt(), { shown: 0 });
   let puzzle = newPuzzleState();
-  let playing = { kind: 'level', level: saved.current };
+  let playing = { kind: 'level', level: PG.currentLevel(saved) };
   const board = new B.Board($('board'), update);
 
   // On phones the board fills the height left between the goal and the buttons: --above is
@@ -658,7 +659,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   // ------------------------------------------------------------------ levels
   function loadLevel(k) {
     const lv = LV.get(k) || LV.get(1);
-    saved.current = lv.level;
+    PG.openOn(saved, lv.level);
     save();
     playing = { kind: 'level', level: lv.level };
     load(lv.s.slice(), { level: true });
@@ -669,6 +670,8 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       ? STAR.replace('FILL', 'var(--star)').replace('STROKE', 'var(--star)')
       : STAR.replace('FILL', 'none').replace('STROKE', 'var(--star-off)')).join('');
   }
+  /** A level's rating in the current language, such as 2.4 or 2,4. */
+  const ratingText = lv => lv.rating.toLocaleString(I.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   function renderLead() {
     if (!seed) return;
     const lv = playing.kind === 'level' ? LV.get(playing.level) : null;
@@ -677,10 +680,12 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       $('level-label').textContent = T('level.label', { k: lv.level, n: LV.COUNT });
       stars.hidden = false;
       stars.innerHTML = starsHTML(lv.stars);
-      stars.setAttribute('aria-label', T('level.stars', { k: lv.stars, n: LV.MAX_STARS }));
+      stars.setAttribute('aria-label', T('level.stars', { k: ratingText(lv), n: LV.MAX_STARS }));
+      $('rating').textContent = ratingText(lv);
     } else {
       $('level-label').textContent = T('mode.free');
       stars.hidden = true;
+      $('rating').textContent = '';
     }
     $('goal').textContent = T('goal.fit', { n: seed.n });
     $('goal-sub').textContent = T('goal.frame', { L: seed.L });
@@ -698,7 +703,12 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     if (lv && lv.buildsOn) loadLevel(lv.buildsOn);
   });
   $('skip-btn').addEventListener('click', () => {
-    if (playing.kind === 'level') loadLevel(playing.level % LV.COUNT + 1);
+    if (playing.kind === 'level') {
+      // Skip: the level after this one.  Next level, after a solve: the next one not solved yet
+      // (recordSolve has moved on to it), or simply the one after when all are solved.
+      const k = PG.currentLevel(saved);
+      loadLevel(puzzle.solved && k !== playing.level ? k : playing.level % LV.COUNT + 1);
+    }
     else newPuzzle();
   });
   $('start-over').addEventListener('click', () => board.reset());
@@ -923,7 +933,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   // ------------------------------------------------------------------ Free play and Advanced
   function setMode(kind) {
     if (kind === 'free' && playing.kind !== 'free') newPuzzle();
-    else if (kind === 'level' && playing.kind !== 'level') loadLevel(saved.current);
+    else if (kind === 'level' && playing.kind !== 'level') loadLevel(PG.currentLevel(saved));
     closeMenu();
   }
   for (const b of document.querySelectorAll('.mode-switch button'))
@@ -982,13 +992,12 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   function renderLevelList() {
     const box = $('levels-list'), draws = [];
     box.textContent = '';
-    const cur = playing.kind === 'level' ? playing.level : saved.current;
+    const cur = playing.kind === 'level' ? playing.level : PG.currentLevel(saved);
     $('levels-count').textContent = T('levels.solved', { k: PG.solvedCount(saved), n: LV.COUNT });
-    // groups in play order: levels up to 8 squares by stars, then 9 squares by stars.  Each
-    // folds away; the one with the current level starts open, and a choice made by hand stays.
+    // groups by stars, in play order.  Each folds away; the one with the current level starts open, and a choice made by hand stays.
     const groups = new Map();
     for (const l of LV.LEVELS) {
-      const key = `${l.n === 9 ? 9 : 8}:${l.stars}`;
+      const key = l.stars;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(l);
     }
@@ -1035,7 +1044,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
         const label = T(l.level === cur ? (solved ? 'levels.itemCurrentSolved' : 'levels.itemCurrent')
           : solved ? 'levels.itemSolved' : 'levels.item', { k: l.level });
         b.setAttribute('aria-label', label);
-        b.title = label;
+        b.title = `${label} · ${ratingText(l)}`;
         if (l.level === cur) b.setAttribute('aria-current', 'true');
         b.addEventListener('click', () => { closeMenu(); loadLevel(l.level); });
         grid.appendChild(b);
@@ -1201,7 +1210,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const h = location.hash.replace(/^#/, '');
   const fromLink = h ? parseSides(h.replace(/\./g, ' ')) : {};
   if (fromLink.sides) load(fromLink.sides);
-  else loadLevel(saved.current);
+  else loadLevel(PG.currentLevel(saved));
 })();
 </script>
 </body>

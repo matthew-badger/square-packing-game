@@ -1,15 +1,20 @@
 /*
  * progress.js — what the game remembers between visits, kept in the browser only.
  *
- * One JSON record under the key 'square-packing.v2':
- *   { v: 2,
- *     count: <how many levels the game had when this was saved; missing before v0.3.0>,
- *     levels: { "<level>": { seen, solved, best, bestMs } },   // level = 1..LV.COUNT
- *     current: <level the Levels screen opens on>,
+ * One JSON record under the key 'square-packing.v3':
+ *   { v: 3,
+ *     levels: { "<strategy id>": { seen, solved, best, bestMs } },
+ *     current: <strategy id of the level the Levels screen opens on>,
  *     prefs: { lang, labels, theme, advanced, freeN },
  *     serve: <Free play deck state from serve.js, or null> }
+ * Levels are kept by strategy id, not by number, so they can be put in another order without
+ * touching anyone's progress.  The functions below take level numbers.
  * A level record: seen = its answer or puzzle was shown; solved = times solved; best = fewest
  * hints used on a solve (5 = solved after seeing the answer); bestMs = fastest solve.
+ *
+ * First visit after v0.2.0 (key 'square-packing.v2', levels by number): every solve, time and
+ * setting carries over to the same puzzle at its new place, and the game opens on the first
+ * unsolved level.  The old record is left in place, untouched.
  *
  * First visit after v0.1.0: its Atlas progress carries over.  A strategy solved there marks
  * that strategy's level solved, with the same count and best; seen carries over too.  The
@@ -27,9 +32,12 @@
   const node = typeof module !== 'undefined' && module.exports;
   const LV = node ? require('./levels.js') : root.SPLevels;
 
-  const KEY = 'square-packing.v2';
+  const KEY = 'square-packing.v3';
+  const V2 = 'square-packing.v2';
   const V1 = 'square-packing-game.v1';
-  const V020_COUNT = 29;        // levels in v0.2.0, whose saves do not say
+  // the levels of v0.2.0 in its order: number k there is the k-th id here
+  const V020 = ('windowpane shelf column center right top nu chi omicron theta pi psi rho beta phi tau ' +
+    'epsilon lambda kappa upsilon sigma gamma iota alpha delta zeta mu eta xi').split(' ');
   const MAX_HINTS = 5;          // 4 hints; 5 = the answer was shown
   const PREF_DEFAULTS = Object.freeze({
     lang: null, labels: 'value', theme: 'auto', advanced: false, freeN: 7,
@@ -39,7 +47,7 @@
   };
 
   function fresh() {
-    return { v: 2, count: LV.COUNT, levels: {}, current: 1, prefs: Object.assign({}, PREF_DEFAULTS), serve: null };
+    return { v: 3, levels: {}, current: LV.get(1).id, prefs: Object.assign({}, PREF_DEFAULTS), serve: null };
   }
 
   const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -67,19 +75,16 @@
     return out;
   }
 
-  /** A v2 record checked field by field; anything malformed is dropped. */
+  /** A v3 record checked field by field; anything malformed is dropped. */
   function clean(raw) {
     const st = fresh();
-    if (!raw || typeof raw !== 'object' || raw.v !== 2) return st;
+    if (!raw || typeof raw !== 'object' || raw.v !== 3) return st;
     if (raw.levels && typeof raw.levels === 'object')
-      for (let l = 1; l <= LV.COUNT; l++) {
-        const r = cleanLevel(raw.levels[l]);
-        if (r) st.levels[l] = r;
+      for (const { id } of LV.LEVELS) {
+        const r = cleanLevel(raw.levels[id]);
+        if (r) st.levels[id] = r;
       }
-    if (isInt(raw.current, 1, LV.COUNT)) st.current = raw.current;
-    // saved by a version with fewer levels: someone who had solved them all goes on to the new ones
-    const had = isInt(raw.count, 1, LV.COUNT) ? raw.count : V020_COUNT;
-    if (had < LV.COUNT && nextUnsolved(st, 1) > had) st.current = nextUnsolved(st, 1);
+    if (LV.LEVELS.some(l => l.id === raw.current)) st.current = raw.current;
     st.prefs = cleanPrefs(raw.prefs);
     if (raw.serve && typeof raw.serve === 'object') st.serve = raw.serve;
     return st;
@@ -92,7 +97,18 @@
     } catch (e) { return null; }
   }
 
-  /** v0.1.0's progress and settings as a v2 record, or null if there is nothing to carry. */
+  /** v0.2.0's record as a v3 record, or null if there is none. */
+  function fromV2(storage) {
+    const old = readJSON(storage, V2);
+    if (!old || typeof old !== 'object' || old.v !== 2) return null;
+    const levels = {};
+    if (old.levels && typeof old.levels === 'object') V020.forEach((id, k) => { levels[id] = old.levels[k + 1]; });
+    const st = clean({ v: 3, levels, prefs: old.prefs, serve: old.serve });
+    openOn(st, nextUnsolved(st, 1) || 1);
+    return st;
+  }
+
+  /** v0.1.0's progress and settings as a v3 record, or null if there is nothing to carry. */
   function fromV1(storage) {
     const prog = readJSON(storage, V1 + '.progress');
     const prefs = readJSON(storage, V1 + '.prefs');
@@ -103,20 +119,20 @@
       const m = /^([4-8]):([a-z]+)$/.exec(key);
       const lvl = m && LV.byStrategy(+m[1], m[2]);
       const r = lvl && cleanLevel(atlas[key]);
-      if (r) st.levels[lvl.level] = r;
+      if (r) st.levels[lvl.id] = r;
     }
     if (prefs && typeof prefs === 'object') {
       st.prefs = cleanPrefs({ lang: prefs.lang, labels: prefs.labels, theme: prefs.theme, freeN: prefs.n });
     }
-    st.current = nextUnsolved(st, 1) || 1;
+    openOn(st, nextUnsolved(st, 1) || 1);
     return st;
   }
 
-  /** The saved record, else v0.1.0's carried over, else a fresh one. */
+  /** The saved record, else v0.2.0's or v0.1.0's carried over, else a fresh one. */
   function load(storage) {
     const raw = readJSON(storage, KEY);
     if (raw) return clean(raw);
-    return fromV1(storage) || fresh();
+    return fromV2(storage) || fromV1(storage) || fresh();
   }
 
   /** Write the record; false if storage refused (the game carries on from memory). */
@@ -124,8 +140,14 @@
     try { storage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
   }
 
-  const rec = (st, level) => (st.levels[level] ||= {});
-  const isSolved = (st, level) => !!(st.levels[level] && st.levels[level].solved);
+  const idOf = level => LV.get(level).id;
+  const rec = (st, level) => (st.levels[idOf(level)] ||= {});
+  /** What is remembered of a level, or undefined. */
+  const get = (st, level) => st.levels[idOf(level)];
+  const isSolved = (st, level) => !!(get(st, level) && get(st, level).solved);
+  /** The number of the level the Levels screen opens on, and setting it. */
+  const currentLevel = st => LV.LEVELS.find(l => l.id === st.current).level;
+  function openOn(st, level) { st.current = idOf(level); }
 
   /** The first unsolved level at or after `from`, wrapping round; null when all are solved. */
   function nextUnsolved(st, from) {
@@ -158,7 +180,7 @@
     r.solved = (r.solved || 0) + 1;
     if (fewerHints) r.best = used;
     if (faster) r.bestMs = o.ms;
-    st.current = nextUnsolved(st, level + 1) || level;
+    openOn(st, nextUnsolved(st, level + 1) || level);
     return { first, fewerHints: !first && fewerHints, faster: !first && faster };
   }
 
@@ -179,8 +201,9 @@
   }
 
   const api = {
-    KEY, V1, MAX_HINTS, PREF_DEFAULTS,
-    fresh, clean, load, save, fromV1,
+    KEY, V1, V2, V020, MAX_HINTS, PREF_DEFAULTS,
+    fresh, clean, load, save, fromV1, fromV2,
+    get, currentLevel, openOn,
     newAttempt, noteHint, noteAnswer,
     markSeen, recordSolve, isSolved, solvedCount, nextUnsolved,
   };
