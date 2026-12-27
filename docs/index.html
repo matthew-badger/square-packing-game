@@ -173,8 +173,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .mode-switch button { height: 40px; padding: 0 18px; border-radius: 20px; border: 0; background: transparent; color: var(--ink-2); font: 800 16px var(--font-display); white-space: nowrap; }
 .mode-switch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .drawer .mode-switch { align-self: flex-start; }
-.drawer .mode-switch button { border: 0; background: transparent; padding: 0 18px; font: 800 16px var(--font-display); color: var(--ink-2); }
-.drawer .mode-switch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+/* the drawer's own button style (below) must not box these pills */
+.drawer .mode-switch button[data-mode] { border: 0; border-radius: 20px; background: transparent; padding: 0 18px; font: 800 16px var(--font-display); color: var(--ink-2); }
+.drawer .mode-switch button[data-mode][aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .menu-mode { display: none !important; }
 .lang-wrap { position: relative; display: inline-flex; align-items: center; min-width: 0; }
 .lang-wrap svg { position: absolute; left: 13px; width: 18px; height: 18px; color: var(--ink-2); pointer-events: none; }
