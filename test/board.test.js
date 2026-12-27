@@ -2,8 +2,8 @@
 'use strict';
 // --full sweeps the larger populations (npm run test:full); the default is a quick sample
 const FULL = process.argv.includes('--full');
-const POPS = FULL ? [[4, 12], [5, 12], [6, 11], [7, 10], [8, 9]]
-  : [[4, 10], [5, 10], [6, 9], [7, 8], [8, 7]];
+const POPS = FULL ? [[4, 12], [5, 12], [6, 11], [7, 10], [8, 9], [9, 7]]
+  : [[4, 10], [5, 10], [6, 9], [7, 8], [8, 7], [9, 5]];
 const F = require('../src/formula.js');
 const B = require('../src/board.js');
 
@@ -73,7 +73,7 @@ console.log('\n2. Gravity');
   let boards = 0, overlapAfter = 0, offBoardMoved = 0, notGrounded = 0, solvedKept = 0,
       solvedLost = 0, stuck = 0;
   for (let trial = 0; trial < 20000; trial++) {
-    const n = 4 + rnd(5);
+    const n = 4 + rnd(6);
     const s = Array.from({ length: n }, () => 1 + rnd(12)).sort((a, b) => b - a);
     const L = F.Lstar(s);
     const pos = [];
@@ -147,7 +147,7 @@ console.log('\n3. Snapping and tray');
 
   let trayBad = 0;
   for (let trial = 0; trial < 5000; trial++) {
-    const n = 4 + rnd(5);
+    const n = 4 + rnd(6);
     const sides = Array.from({ length: n }, () => 1 + rnd(60)).sort((a, b) => b - a);
     const w = sides[0] + rnd(100), t = B.trayLayout(sides, 70, 50, w, 2);
     for (let i = 0; i < n; i++) {
@@ -187,7 +187,7 @@ console.log('\n4. Symmetries of the frame and the tray scatter');
 
   // boards with squares partly outside: either refused, or still non-overlapping
   for (let trial = 0; trial < 20000; trial++) {
-    const n = 4 + rnd(5);
+    const n = 4 + rnd(6);
     const s = Array.from({ length: n }, () => 1 + rnd(12)).sort((a, b) => b - a);
     const L = F.Lstar(s), pos = [];
     const free = (i, p) => pos.every((q, j) => !B.overlaps(p[0], p[1], s[i], q[0], q[1], s[j]));
@@ -207,7 +207,7 @@ console.log('\n4. Symmetries of the frame and the tray scatter');
 
   let scBad = 0, scNull = 0;
   for (let trial = 0; trial < 5000; trial++) {
-    const n = 4 + rnd(5);
+    const n = 4 + rnd(6);
     const s = Array.from({ length: n }, () => 1 + rnd(40)).sort((a, b) => b - a);
     const rect = { x0: 10, y0: -50, x1: 10 + s[0] + 60 + rnd(60), y1: 60 + rnd(60) };
     const P = B.scatter(s, rect, 1, k => rnd(k));
@@ -226,7 +226,7 @@ console.log('\n5. Keyboard play: free spot and steps');
 {
   let boards = 0, wrongExist = 0, notLowest = 0, bad = 0, stepBad = 0, stepMissed = 0, steps = 0;
   for (let trial = 0; trial < 6000; trial++) {
-    const n = 4 + rnd(5);
+    const n = 4 + rnd(6);
     const s = Array.from({ length: n }, () => 1 + rnd(9)).sort((a, b) => b - a);
     const L = F.Lstar(s), pos = [];
     const free = (i, p) => pos.every((q, j) => !B.overlaps(p[0], p[1], s[i], q[0], q[1], s[j]));

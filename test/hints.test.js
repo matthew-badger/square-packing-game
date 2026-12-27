@@ -3,8 +3,8 @@
 // --full sweeps the larger populations (npm run test:full); the default is a quick sample
 const FULL = process.argv.includes('--full');
 const TABS = FULL ? Infinity : 2;      // tabs checked per tied seed
-const POPS = FULL ? [[4, 14], [5, 14], [6, 13], [7, 12], [8, 10]]
-  : [[4, 10], [5, 10], [6, 9], [7, 9], [8, 8]];
+const POPS = FULL ? [[4, 14], [5, 14], [6, 13], [7, 12], [8, 10], [9, 8]]
+  : [[4, 10], [5, 10], [6, 9], [7, 9], [8, 8], [9, 6]];
 const F = require('../src/formula.js');
 const R = require('../src/reveal.js');
 const B = require('../src/board.js');
@@ -79,6 +79,19 @@ for (const [n, M] of POPS) {
   }
   check(`n=${n}, sides <= ${M}: ${count.toLocaleString()} hint ladders`, bad === 0,
         (bad ? `${bad} bad, first ${first}; ` : '') + `${emptyCorner.n} with an empty corner`);
+}
+{
+  // small sides rarely make a ninth square cost anything, so also every 9-square Free play seed
+  let count = 0, bad = 0, first = null;
+  for (const s of Object.values(require('../src/bank.js')[9]).flat()) {
+    const a = F.analyze(s);
+    for (let k = 0; k < Math.min(a.reveal.length, TABS); k++) {
+      count++;
+      const p = audit(a, k);
+      if (p.length) { bad++; first ||= `(${s})#${k}: ${p.join(', ')}`; }
+    }
+  }
+  check(`n=9, Free play seeds: ${count.toLocaleString()} hint ladders`, bad === 0, first || '');
 }
 
 console.log('\n2. Every level puzzle');

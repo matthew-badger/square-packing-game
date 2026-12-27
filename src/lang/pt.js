@@ -22,10 +22,10 @@
     'btn.new': 'Novo desafio',
     'label.orSides': 'Ou digite seus próprios lados',
     'btn.load': 'Jogar',
-    'err.count': 'Digite de 4 a 8 comprimentos de lado.',
+    'err.count': 'Digite de 4 a 9 comprimentos de lado.',
     'err.range': 'Os lados devem ser números inteiros de 1 a 999.',
 
-    'aria.board': 'Tabuleiro. Arraste os quadrados da bandeja para a moldura, ou use o teclado: as teclas de 1 a 8 escolhem um quadrado, Enter o posiciona e as setas o movem.',
+    'aria.board': 'Tabuleiro. Arraste os quadrados da bandeja para a moldura, ou use o teclado: as teclas de 1 a 9 escolhem um quadrado, Enter o posiciona e as setas o movem.',
 
     'prog.inside': '{k} de {n} dentro da moldura',
     'prog.showing': 'Mostrando o empacotamento padrão',
@@ -106,7 +106,7 @@
     'help.snap': "As bordas se encaixam nas paredes e nos outros quadrados. Solte um quadrado perto de um espaço livre e ele desliza para lá.",
     'help.push': '<kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> empurram todos os quadrados da moldura para uma parede.',
     'help.turn': '<kbd>Q</kbd> <kbd>E</kbd> giram um quarto de volta os quadrados da moldura; <kbd>H</kbd> <kbd>V</kbd> os espelham.',
-    'help.keys': 'No tabuleiro: <kbd>1</kbd>–<kbd>8</kbd> escolhem um quadrado (o 1 é o maior), <kbd>Enter</kbd> o coloca na moldura, as setas o levam à próxima borda, <kbd>Shift</kbd> + setas empurram todos e <kbd>Delete</kbd> o devolve à bandeja.',
+    'help.keys': 'No tabuleiro: <kbd>1</kbd>–<kbd>9</kbd> escolhem um quadrado (o 1 é o maior), <kbd>Enter</kbd> o coloca na moldura, as setas o levam à próxima borda, <kbd>Shift</kbd> + setas empurram todos e <kbd>Delete</kbd> o devolve à bandeja.',
     'help.double': "Clique ou toque duas vezes em um quadrado para devolvê-lo à bandeja.",
     'help.amber': 'O quadrado âmbar é o menor.',
     'help.rank': "Nas dicas e quando a moldura fica completa, os anéis contínuos marcam uma linha da esquerda para a direita e os tracejados, uma de baixo para cima.",
@@ -153,8 +153,8 @@
     'adv.note': "“Mostre como” também nomeia a estratégia e mostra a fórmula da moldura.",
 
     'about.eyebrow': 'Sobre',
-    'about.what': 'L*<sub>n</sub> é o lado da menor moldura quadrada que contém n quadrados dados sem sobreposição, com os lados paralelos à moldura. Para até oito quadrados há fórmulas exatas para L*<sub>n</sub>; o jogo calcula com elas cada moldura, cada dica e cada resposta, sem busca.',
-    'about.papers': 'As fórmulas são demonstradas em dois artigos: {a} e {b}.',
+    'about.what': 'L*<sub>n</sub> é o lado da menor moldura quadrada que contém n quadrados dados sem sobreposição, com os lados paralelos à moldura. Para até nove quadrados há fórmulas exatas para L*<sub>n</sub>; o jogo calcula com elas cada moldura, cada dica e cada resposta, sem busca.',
+    'about.papers': 'As fórmulas para até oito quadrados são demonstradas em dois artigos: {a} e {b}. A fórmula para nove quadrados, com suas 150 estratégias, vem de {c} (CC BY 4.0).',
     'about.source': 'Código-fonte, relatos de erros e correções: {repo}.',
     'about.draft': 'Esta tradução é um rascunho que ainda aguarda revisão de um falante nativo. Correções são bem-vindas na página do projeto.',
     'about.drafts': 'Rascunhos aguardando revisão de falantes nativos: {list}. Correções são bem-vindas na página do projeto.',

@@ -61,7 +61,7 @@ function de2000(a, b) {
   return Math.sqrt(Math.pow(dLp / Sl, 2) + Math.pow(dCp / Sc, 2) + Math.pow(dHp / Sh, 2) + Rt * (dCp / Sc) * (dHp / Sh));
 }
 
-const NAMES = ['rank-0', 'rank-1', 'rank-2', 'rank-3', 'rank-4', 'rank-5', 'rank-6', 'rank-last'];
+const NAMES = ['rank-0', 'rank-1', 'rank-2', 'rank-3', 'rank-4', 'rank-5', 'rank-6', 'rank-7', 'rank-last'];
 const ALPHA = 1;
 let worst = Infinity;
 for (const [theme, tk] of [['light', light], ['dark', dark]]) {

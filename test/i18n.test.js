@@ -3,8 +3,8 @@
 // --full sweeps the larger populations (npm run test:full); the default is a quick sample
 const FULL = process.argv.includes('--full');
 const TABS = FULL ? Infinity : 2;      // tabs checked per tied seed
-const POPS = FULL ? [[4, 12], [5, 12], [6, 11], [7, 10], [8, 9]]
-  : [[4, 8], [5, 8], [6, 8], [7, 8], [8, 7]];
+const POPS = FULL ? [[4, 12], [5, 12], [6, 11], [7, 10], [8, 9], [9, 7]]
+  : [[4, 8], [5, 8], [6, 8], [7, 8], [8, 7], [9, 5]];
 const fs = require('fs');
 const path = require('path');
 const I = require('../src/i18n.js');

@@ -320,6 +320,7 @@
   const SLIDE_MS = 200;        // gravity
   const REVEAL_MS = 650;       // to and from the canonical packing
   const DOUBLE_TAP_MS = 320;
+  const RANKS = 8;             // colours --rank-0 .. --rank-7, besides --rank-last
   const BAR = 9, ROW = 32;     // shadow bars: thickness and pitch in px
 
   function cssVar(name) {
@@ -746,7 +747,7 @@
     palette() {
       if (this.colors) return this.colors;
       const ranks = [];
-      for (let k = 0; k < 7; k++) ranks.push(cssVar('--rank-' + k));
+      for (let k = 0; k < RANKS; k++) ranks.push(cssVar('--rank-' + k));
       this.colors = {
         ranks, last: cssVar('--rank-last'), ink: cssVar('--ink'), muted: cssVar('--muted'),
         paper: cssVar('--paper'), lattice: cssVar('--lattice'), frame: cssVar('--frame'),
@@ -1115,7 +1116,7 @@
     ctx.fillRect(ox, oy, side, side);
     for (let i = sides.length - 1; i >= 0; i--) {
       const s = sides[i], x = ox + pos[i][0] * sc, y = oy + (L - pos[i][1] - s) * sc, w = s * sc;
-      ctx.fillStyle = i === sides.length - 1 ? cssVar('--rank-last') : cssVar('--rank-' + (i % 7));
+      ctx.fillStyle = i === sides.length - 1 ? cssVar('--rank-last') : cssVar('--rank-' + (i % RANKS));
       ctx.fillRect(x + 0.5, y + 0.5, w - 1, w - 1);
     }
     ctx.strokeStyle = cssVar('--ink');

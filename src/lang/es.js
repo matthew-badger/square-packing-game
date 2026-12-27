@@ -21,10 +21,10 @@
     'btn.new': 'Nuevo desafío',
     'label.orSides': 'O escribe tus propios lados',
     'btn.load': 'Jugar',
-    'err.count': 'Escribe entre 4 y 8 longitudes de lado.',
+    'err.count': 'Escribe entre 4 y 9 longitudes de lado.',
     'err.range': 'Los lados deben ser números enteros del 1 al 999.',
 
-    'aria.board': 'Tablero. Arrastra los cuadrados desde la bandeja hasta el marco, o usa el teclado: las teclas del 1 al 8 eligen un cuadrado, Enter lo coloca y las flechas lo mueven.',
+    'aria.board': 'Tablero. Arrastra los cuadrados desde la bandeja hasta el marco, o usa el teclado: las teclas del 1 al 9 eligen un cuadrado, Enter lo coloca y las flechas lo mueven.',
 
     'prog.inside': '{k} de {n} dentro del marco',
     'prog.showing': 'Se muestra el empaquetado estándar',
@@ -105,7 +105,7 @@
     'help.snap': "Los bordes se ajustan a las paredes y a los otros cuadrados. Si sueltas un cuadrado cerca de un hueco libre, se desliza hasta él.",
     'help.push': '<kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> empujan todos los cuadrados del marco hacia una pared.',
     'help.turn': '<kbd>Q</kbd> <kbd>E</kbd> giran un cuarto de vuelta los cuadrados del marco; <kbd>H</kbd> <kbd>V</kbd> los reflejan.',
-    'help.keys': 'En el tablero: <kbd>1</kbd>–<kbd>8</kbd> eligen un cuadrado (el 1 es el mayor), <kbd>Enter</kbd> lo coloca en el marco, las flechas lo llevan al siguiente borde, <kbd>Shift</kbd> + flechas los empujan todos y <kbd>Supr</kbd> lo devuelve a la bandeja.',
+    'help.keys': 'En el tablero: <kbd>1</kbd>–<kbd>9</kbd> eligen un cuadrado (el 1 es el mayor), <kbd>Enter</kbd> lo coloca en el marco, las flechas lo llevan al siguiente borde, <kbd>Shift</kbd> + flechas los empujan todos y <kbd>Supr</kbd> lo devuelve a la bandeja.',
     'help.double': "Haz doble clic o toca dos veces un cuadrado para devolverlo a la bandeja.",
     'help.amber': 'El cuadrado ámbar es el más pequeño.',
     'help.rank': "En las pistas y cuando completas el marco, los anillos continuos marcan una línea de izquierda a derecha y los discontinuos, una de abajo arriba.",
@@ -152,8 +152,8 @@
     'adv.note': "“Ver cómo” también nombra la estrategia y muestra la fórmula del marco.",
 
     'about.eyebrow': 'Acerca del juego',
-    'about.what': 'L*<sub>n</sub> es el lado del marco cuadrado más pequeño que contiene n cuadrados dados sin que se solapen, con los lados paralelos al marco. Para hasta ocho cuadrados hay fórmulas exactas de L*<sub>n</sub>; el juego calcula con ellas cada marco, cada pista y cada solución, sin búsqueda.',
-    'about.papers': 'Las fórmulas se demuestran en dos artículos: {a} y {b}.',
+    'about.what': 'L*<sub>n</sub> es el lado del marco cuadrado más pequeño que contiene n cuadrados dados sin que se solapen, con los lados paralelos al marco. Para hasta nueve cuadrados hay fórmulas exactas de L*<sub>n</sub>; el juego calcula con ellas cada marco, cada pista y cada solución, sin búsqueda.',
+    'about.papers': 'Las fórmulas para hasta ocho cuadrados se demuestran en dos artículos: {a} y {b}. La fórmula para nueve cuadrados, con sus 150 estrategias, procede de {c} (CC BY 4.0).',
     'about.source': 'Código fuente, avisos de errores y correcciones: {repo}.',
     'about.draft': 'Esta traducción es un borrador pendiente de revisión por un hablante nativo. Las correcciones son bienvenidas en la página del proyecto.',
     'about.drafts': 'Borradores pendientes de revisión por hablantes nativos: {list}. Las correcciones son bienvenidas en la página del proyecto.',

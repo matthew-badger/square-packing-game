@@ -67,7 +67,7 @@
     'btn.new': 'New puzzle',
 
     // ---- board
-    'aria.board': 'Packing board. Drag the squares from the tray into the frame, or use the keyboard: keys 1 to 8 pick a square, Enter places it, arrow keys move it.',
+    'aria.board': 'Packing board. Drag the squares from the tray into the frame, or use the keyboard: keys 1 to 9 pick a square, Enter places it, arrow keys move it.',
 
     // ---- progress and status
     'prog.inside': '{k} of {n} inside the frame',
@@ -101,7 +101,7 @@
     'free.newRandom': 'New random puzzle',
     'label.orSides': 'Or type your own side lengths',
     'btn.load': 'Play',
-    'err.count': 'Enter between 4 and 8 side lengths.',
+    'err.count': 'Enter between 4 and 9 side lengths.',
     'err.range': 'Side lengths must be whole numbers from 1 to 999.',
     'adv.title': 'Advanced',
     'adv.note': "Show me how also names the strategy and shows the formula for the frame.",
@@ -188,12 +188,12 @@
     'help.rank': "Rings around squares, in hints and once the frame is full, are solid for a line running left to right and dashed for one running bottom to top.",
     'help.push': '<kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> push every square in the frame toward a wall.',
     'help.turn': '<kbd>Q</kbd> <kbd>E</kbd> turn the squares in the frame a quarter turn; <kbd>H</kbd> <kbd>V</kbd> mirror them.',
-    'help.keys': 'On the board: <kbd>1</kbd>–<kbd>8</kbd> pick a square (1 is the largest), <kbd>Enter</kbd> places it in the frame, arrows move it to the next edge, <kbd>Shift</kbd> + arrows push them all, <kbd>Delete</kbd> sends it back.',
+    'help.keys': 'On the board: <kbd>1</kbd>–<kbd>9</kbd> pick a square (1 is the largest), <kbd>Enter</kbd> places it in the frame, arrows move it to the next edge, <kbd>Shift</kbd> + arrows push them all, <kbd>Delete</kbd> sends it back.',
 
     // ---- menu: about
     'about.eyebrow': 'About',
-    'about.what': 'L*<sub>n</sub> is the side of the smallest square frame that holds n given squares without overlap, their sides parallel to the frame. For up to eight squares there are exact formulas for L*<sub>n</sub>; the game computes every frame, hint and answer from them, with no search.',
-    'about.papers': 'The formulas are proved in two papers: {a} and {b}.',
+    'about.what': 'L*<sub>n</sub> is the side of the smallest square frame that holds n given squares without overlap, their sides parallel to the frame. For up to nine squares there are exact formulas for L*<sub>n</sub>; the game computes every frame, hint and answer from them, with no search.',
+    'about.papers': 'The formulas for up to eight squares are proved in two papers: {a} and {b}. The nine-square formula, with its 150 strategies, is from the {c} (CC BY 4.0).',
     'about.source': 'Source code, bug reports and corrections: {repo}.',
     'about.draft': 'This translation is a draft awaiting review by a native speaker. Corrections are welcome on the project page.',
     'about.drafts': 'Drafts awaiting review by native speakers: {list}. Corrections are welcome on the project page.',

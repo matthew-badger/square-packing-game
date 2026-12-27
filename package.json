@@ -1,7 +1,7 @@
 {
   "name": "square-packing-game",
-  "version": "0.2.0",
-  "description": "A browser game on packing 4 to 8 axis-parallel squares into the smallest square frame, using the exact formulas for L*_n.",
+  "version": "0.3.0",
+  "description": "A browser game on packing 4 to 9 axis-parallel squares into the smallest square frame, using the exact formulas for L*_n.",
   "license": "MIT",
   "author": "Matthew Badger",
   "private": true,
@@ -12,7 +12,7 @@
   "homepage": "https://tangentmeasure.com/square-packing-game/",
   "scripts": {
     "build": "node build.js",
-    "test": "node test/levels.test.js && node test/progress.test.js && node test/board.test.js && node test/hints.test.js && node test/reveal.test.js && node test/serve.test.js && node test/i18n.test.js",
-    "test:full": "node test/levels.test.js && node test/progress.test.js && node test/board.test.js --full && node test/hints.test.js --full && node test/reveal.test.js --full && node test/serve.test.js && node test/i18n.test.js --full && node test/formula.test.js"
+    "test": "node test/levels.test.js && node test/nine.test.js && node test/progress.test.js && node test/board.test.js && node test/hints.test.js && node test/reveal.test.js && node test/serve.test.js && node test/i18n.test.js",
+    "test:full": "node test/levels.test.js && node test/nine.test.js --full && node test/progress.test.js && node test/board.test.js --full && node test/hints.test.js --full && node test/reveal.test.js --full && node test/serve.test.js && node test/i18n.test.js --full && node test/formula.test.js"
   }
 }

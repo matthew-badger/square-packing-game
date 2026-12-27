@@ -3,7 +3,8 @@
  *
  * One JSON record under the key 'square-packing.v2':
  *   { v: 2,
- *     levels: { "<level>": { seen, solved, best, bestMs } },   // level = 1..29
+ *     count: <how many levels the game had when this was saved; missing before v0.3.0>,
+ *     levels: { "<level>": { seen, solved, best, bestMs } },   // level = 1..LV.COUNT
  *     current: <level the Levels screen opens on>,
  *     prefs: { lang, labels, theme, advanced, freeN },
  *     serve: <Free play deck state from serve.js, or null> }
@@ -28,6 +29,7 @@
 
   const KEY = 'square-packing.v2';
   const V1 = 'square-packing-game.v1';
+  const V020_COUNT = 29;        // levels in v0.2.0, whose saves do not say
   const MAX_HINTS = 5;          // 4 hints; 5 = the answer was shown
   const PREF_DEFAULTS = Object.freeze({
     lang: null, labels: 'value', theme: 'auto', advanced: false, freeN: 7,
@@ -37,7 +39,7 @@
   };
 
   function fresh() {
-    return { v: 2, levels: {}, current: 1, prefs: Object.assign({}, PREF_DEFAULTS), serve: null };
+    return { v: 2, count: LV.COUNT, levels: {}, current: 1, prefs: Object.assign({}, PREF_DEFAULTS), serve: null };
   }
 
   const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -61,7 +63,7 @@
     if (typeof p.lang === 'string' && /^[a-z]{2,3}$/.test(p.lang)) out.lang = p.lang;
     for (const k in PREF_CHOICES) if (PREF_CHOICES[k].includes(p[k])) out[k] = p[k];
     if (typeof p.advanced === 'boolean') out.advanced = p.advanced;
-    if (isInt(p.freeN, 4, 8)) out.freeN = p.freeN;
+    if (isInt(p.freeN, 4, 9)) out.freeN = p.freeN;
     return out;
   }
 
@@ -75,6 +77,9 @@
         if (r) st.levels[l] = r;
       }
     if (isInt(raw.current, 1, LV.COUNT)) st.current = raw.current;
+    // saved by a version with fewer levels: someone who had solved them all goes on to the new ones
+    const had = isInt(raw.count, 1, LV.COUNT) ? raw.count : V020_COUNT;
+    if (had < LV.COUNT && nextUnsolved(st, 1) > had) st.current = nextUnsolved(st, 1);
     st.prefs = cleanPrefs(raw.prefs);
     if (raw.serve && typeof raw.serve === 'object') st.serve = raw.serve;
     return st;

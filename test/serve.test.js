@@ -3,6 +3,7 @@
 const F = require('../src/formula.js');
 const BANK = require('../src/bank.js');
 const S = require('../src/serve.js');
+const LV = require('../src/levels.js');
 
 let failures = 0;
 function check(name, ok, detail) {
@@ -18,14 +19,18 @@ console.log('1. Every bank seed is what its key says');
 {
   let total = 0;
   const bad = [];
-  for (let n = 4; n <= 8; n++) {
+  for (let n = 4; n <= 9; n++) {
+    const [lo, hi] = n === 9 ? BANK.window9 : BANK.window;
     for (const [key, list] of Object.entries(BANK[n])) {
       const [c, id] = key.split(':');
       const seen = new Set();
       for (const s of list) {
         total++;
         const a = F.analyze(s);
-        const ok = s.length === n && s.reduce(gcd) === 1 && s[0] >= BANK.window[0] && s[0] <= BANK.window[1]
+        // the one exception to the window: a 9-square strategy whose only seed is its witness
+        const inWindow = s[0] >= lo && s[0] <= hi ||
+          (n === 9 && c === 'u' && list.length === 1 && s.join() === LV.byStrategy(9, id).s.join());
+        const ok = s.length === n && s.reduce(gcd) === 1 && inWindow
           && !seen.has(s.join(','))
           && (c === 'u' ? a.cls === 'unique' && a.winners[0] === id
             : c === 't' ? a.cls === 'tied' && a.winners.includes(id)
@@ -39,6 +44,9 @@ console.log('1. Every bank seed is what its key says');
   const u8 = S.idsFor(8, 'u'), t8 = S.idsFor(8, 't'), f8 = S.idsFor(8, 'f'), u7 = S.idsFor(7, 'u');
   check('n=8 has unique seeds for all 23 strategies', u8.length === 23, `${u8.length}`);
   check('n=8 has tied seeds for all 23 strategies', t8.length === 23, `${t8.length}`);
+  check('n=9 has unique and tied seeds for all 150 strategies', S.idsFor(9, 'u').length === 150 && S.idsFor(9, 't').length === 150,
+        `${S.idsFor(9, 'u').length}, ${S.idsFor(9, 't').length}`);
+  check('n=9 has free seeds for all 29 smaller strategies', S.idsFor(9, 'f').length === 29, `${S.idsFor(9, 'f').length}`);
   check('n=7 has unique and tied seeds for all 3', u7.length === 3 && S.idsFor(7, 't').length === 3);
   console.log(`   free-seed floor strategies: n=5 ${S.idsFor(5, 'f')}; n=6 ${S.idsFor(6, 'f')}; n=7 ${S.idsFor(7, 'f')}; n=8 ${f8}`);
   const minU = Math.min(...u8.map(id => BANK[8]['u:' + id].length));
@@ -47,7 +55,7 @@ console.log('1. Every bank seed is what its key says');
 
 // ----------------------------------------------------------------------------------------
 console.log('\n2. Deck: each strategy once per pass');
-for (const n of [8, 7]) {
+for (const n of [9, 8, 7]) {
   const label = `n=${n}`;
   const st = S.newState();
   const dealt = [];          // strategy-deck draws in order

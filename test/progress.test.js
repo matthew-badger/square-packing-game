@@ -26,13 +26,13 @@ console.log('loading');
   check('another version gives a fresh record', P.load(store({ [P.KEY]: JSON.stringify({ v: 3, current: 9 }) })).current === 1);
 }
 {
-  const raw = { v: 2, current: 40, levels: { 1: { solved: 2, best: 1, bestMs: 5000 }, 2: { solved: 'x' }, 3: { seen: true },
-    4: { solved: 1, best: 9 }, 30: { solved: 1 }, 0: { solved: 1 } }, prefs: { labels: 'nope', lang: '<b>', advanced: 'yes', freeN: 12, theme: 'neon', snap: 'lattice' } };
+  const raw = { v: 2, current: 400, levels: { 1: { solved: 2, best: 1, bestMs: 5000 }, 2: { solved: 'x' }, 3: { seen: true },
+    4: { solved: 1, best: 9 }, 180: { solved: 1 }, 0: { solved: 1 } }, prefs: { labels: 'nope', lang: '<b>', advanced: 'yes', freeN: 10, theme: 'neon', snap: 'lattice' } };
   const st = P.load(store({ [P.KEY]: JSON.stringify(raw) }));
   check('a damaged record keeps only well-formed fields',
     st.levels[1].solved === 2 && st.levels[1].best === 1 && st.levels[1].bestMs === 5000 &&
     !st.levels[2] && st.levels[3].seen && !st.levels[3].solved && st.levels[4].best === 5 &&
-    !st.levels[30] && !st.levels[0] && st.current === 1, JSON.stringify(st.levels));
+    !st.levels[180] && !st.levels[0] && st.current === 1, JSON.stringify(st.levels));
   check('bad settings fall back to defaults, good ones stay',
     st.prefs.labels === 'value' && st.prefs.lang === null &&
     st.prefs.advanced === false && st.prefs.freeN === 7 && st.prefs.theme === 'auto');
@@ -53,13 +53,13 @@ console.log('solving');
   P.recordSolve(st, 5, { answered: true, hints: 1 });
   check('solving after seeing the answer counts as 5', st.levels[5].best === 5);
   check('after level 5 the next unsolved is 6', st.current === 6);
-  P.recordSolve(st, 29, {});
+  P.recordSolve(st, LV.COUNT, {});
   check('after the last level it wraps round to the first unsolved', st.current === 2);
   for (let l = 1; l <= LV.COUNT; l++) P.recordSolve(st, l, {});
-  check('all solved: count 29, nothing left, the screen stays on the last level solved',
-    P.solvedCount(st) === 29 && P.nextUnsolved(st, 1) === null && st.current === 29);
+  check('all solved: every level counted, nothing left, the screen stays on the last level solved',
+    P.solvedCount(st) === LV.COUNT && P.nextUnsolved(st, 1) === null && st.current === LV.COUNT);
   let threw = false;
-  try { P.recordSolve(st, 30, {}); } catch (e) { threw = true; }
+  try { P.recordSolve(st, LV.COUNT + 1, {}); } catch (e) { threw = true; }
   check('an unknown level is refused', threw);
   const s2 = P.fresh();
   P.markSeen(s2, 7);
@@ -73,6 +73,20 @@ console.log('solving');
   st.prefs.theme = 'dark';
   st.serve = { decks: { 8: ['alpha'] } };
   check('save and load round-trip', P.save(s, st) && JSON.stringify(P.load(s)) === JSON.stringify(st));
+}
+
+console.log('a save from v0.2.0 (29 levels)');
+{
+  const old = (current, solved) => ({ v: 2, current, levels: Object.fromEntries(solved.map(l => [l, { seen: true, solved: 1, best: 0, bestMs: 9000 }])),
+    prefs: { lang: 'es', labels: 'value', theme: 'dark', advanced: true, freeN: 8 }, serve: null });
+  const open = raw => P.load(store({ [P.KEY]: JSON.stringify(raw) }));
+  const all = Array.from({ length: 29 }, (_, i) => i + 1);
+  let st = open(old(29, all));
+  check('all 29 solved: every solve is kept and the game opens on level 30', P.solvedCount(st) === 29 && st.current === 30 && st.prefs.lang === 'es');
+  st.current = 5;
+  check('that happens once: a replay picked later stays where it was left', open(st).current === 5);
+  check('resting on a solved level with others left: unchanged', open(old(5, [1, 5, 9])).current === 5);
+  check('part way through: the current level is unchanged', open(old(12, [1, 2, 3])).current === 12);
 }
 
 console.log('one attempt');

@@ -15,6 +15,14 @@
 //                  binding level
 // One s_0 window for every strategy keeps the size of the numbers from giving away which
 // strategy a seed tests.
+//
+// n = 9 is too large to scan (its strategies need sides up to about 60), so there the tuples
+// come from random walks: for every strategy and every s_0 in WINDOW9, a walk starts from the
+// strategy's witness scaled to that s_0 and moves a few sides by one or two units at a time,
+// keeping the strategy the only winner and never losing more than a little depth.  Every tuple
+// met on the way is filed under its keys as above, and K9 are kept instead of K.  The keys f:
+// also get walks from the 8-square seeds with a ninth square added.  The random numbers are
+// fixed, so a rerun writes the same file.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -22,10 +30,11 @@ const F = require('../src/formula.js');
 
 const WINDOW = [12, 30];
 const K = 10;
+const WINDOW9 = [32, 64], K9 = 4, STEPS9 = 2500;
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 
 const levels = {};   // n -> [{ id, terms }]
-for (let n = 5; n <= 8; n++) levels[n] = F.STRATEGIES[n].map(st => ({ id: st.id, terms: st.terms }));
+for (let n = 5; n <= 9; n++) levels[n] = F.STRATEGIES[n].map(st => ({ id: st.id, terms: st.terms }));
 const val = (s, terms) => { let v = 0; for (const t of terms) { let x = 0; for (const i of t) x += s[i]; if (x > v) v = x; } return v; };
 
 // lstar for each prefix length, computed once per tuple
@@ -55,7 +64,7 @@ function consider(s) {
   const n = s.length;
   let g = s[0];
   for (let i = 1; i < n && g > 1; i++) g = gcd(g, s[i]);
-  if (g !== 1) return;
+  if (g !== 1) return null;
   const Lp = prefixL(s), L = Lp[n], floor = Lp[n - 1];
   if (n >= 5) {
     const vals = levels[n].map(st => val(s, st.terms));
@@ -70,7 +79,7 @@ function consider(s) {
       if (winners.length === 1) file(n, 'u:' + winners[0], s, score);
       // tied: as few winners as possible (two is a real choice; ten is noise), then depth
       else for (const id of winners) file(n, 't:' + id, s, score - 1000 * (winners.length - 2));
-      return;
+      return { key: winners.length === 1 ? 'u:' + winners[0] : 't:', score };
     }
   }
   // free: the smallest level with the same value, and its binding strategies
@@ -78,8 +87,10 @@ function consider(s) {
   while (m < n && Lp[m] !== L) m++;
   const fit = n >= 5 ? levels[n].filter(st => val(s, st.terms) <= L).length : 1;
   const score = -1000 * fit + (L - Lp[m - 1]) / L;
-  if (m <= 4) { file(n, 'f:pair', s, score); return; }
-  for (const st of levels[m]) if (val(s, st.terms) === L) file(n, 'f:' + st.id, s, score);
+  if (m <= 4) { file(n, 'f:pair', s, score); return { key: 'f:pair', score }; }
+  let key = null;
+  for (const st of levels[m]) if (val(s, st.terms) === L) { file(n, 'f:' + st.id, s, score); key ||= 'f:' + st.id; }
+  return { key, score };
 }
 
 function scan(n, s0) {
@@ -100,23 +111,71 @@ for (let n = 4; n <= 8; n++) {
   console.log(`n=${n} scanned  (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
 
+// ---- n = 9: walks
+{
+  let r = 20261227;
+  const rnd = k => {                                   // mulberry32
+    r = (r + 0x6D2B79F5) | 0;
+    let t = Math.imul(r ^ (r >>> 15), 1 | r);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * k);
+  };
+  const walk = (start, key, steps, slack) => {
+    let s = start, at = consider(s);
+    let here = at && at.key === key ? at.score : -Infinity;
+    for (let k = 0; k < steps; k++) {
+      const q = s.slice();
+      for (let c = 1 + rnd(3); c > 0; c--) q[1 + rnd(8)] += [-2, -1, 1, 2][rnd(4)];
+      if (q.some(v => v < 1 || v > s[0])) continue;
+      q.sort((a, b) => b - a);
+      at = consider(q);
+      if (at && at.key === key && at.score >= here - slack) { s = q; here = at.score; }
+      // until the walk has reached its key, let it drift
+      else if (here === -Infinity && k % 50 === 0) s = start;
+      else if (here === -Infinity) s = q;
+    }
+  };
+  const scaled = (w, s0) => w.map(v => Math.max(1, Math.round(v * s0 / w[0]))).sort((a, b) => b - a);
+  const NINE = require('../src/nine.js');
+  for (let s0 = WINDOW9[0]; s0 <= WINDOW9[1]; s0++) {
+    NINE.forEach((row, k) => walk(scaled(row[3], s0), 'u:nine' + (k + 1), STEPS9, 0.002));
+    for (const key of Object.keys(pools[8])) {
+      if (key.startsWith('t:')) continue;
+      const seeds = [...pools[8][key].d.values()].sort((a, b) => b.score - a.score);
+      if (!seeds.length) continue;
+      const s8 = scaled(seeds[rnd(Math.min(5, seeds.length))].s, s0), L8 = F.Lstar(s8);
+      let t = s8[7];
+      while (t > 1 && F.Lstar([...s8, t]) > L8) t--;
+      walk([...s8, t], 'f:' + key.slice(2), STEPS9 / 5, 0.01);
+    }
+  }
+  // a strategy that is never the only winner in this window: its witness, whatever the size
+  NINE.forEach((row, k) => {
+    if (pools[9]['u:nine' + (k + 1)]) return;
+    console.log(`  nine${k + 1}: no unique seed in the window, using the witness ${row[3].join(' ')}`);
+    consider(row[3]);
+  });
+  console.log(`n=9 walked   (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+}
+
 // pick the K best of each pool, one per s_0
-const bank = { window: WINDOW, K };
+const bank = { window: WINDOW, window9: WINDOW9, K, K9 };
 const report = [];
-for (let n = 4; n <= 8; n++) {
-  const out = {};
+for (let n = 4; n <= 9; n++) {
+  const out = {}, K1 = n === 9 ? K9 : K;
   for (const key of Object.keys(pools[n]).sort()) {
-    const pick = m => [...m.values()].sort((a, b) => b.score - a.score || a.s[0] - b.s[0]).slice(0, K).map(c => c.s);
+    const pick = m => [...m.values()].sort((a, b) => b.score - a.score || a.s[0] - b.s[0]).slice(0, K1).map(c => c.s);
     const d = pick(pools[n][key].d), r = pick(pools[n][key].r);
     out[key] = d.concat(r);
     report.push([n, key, d.length, r.length]);
   }
   bank[n] = out;
 }
-const short = report.filter(([, , d, r]) => d + r < 2 * K);
-console.log(`\n${report.length} keys; ${report.filter(([, , d]) => d === K).length} with ${K} distinct-sided seeds`);
-for (const [n, key, d, r] of report) if (d < K) console.log(`  n=${n} ${key.padEnd(10)} distinct ${d}, with repeated sides ${r}`);
-if (short.length) console.log(`(${short.length} keys hold fewer than ${2 * K} seeds in all)`);
+const kOf = n => (n === 9 ? K9 : K);
+const short = report.filter(([n, , d, r]) => d + r < 2 * kOf(n));
+console.log(`\n${report.length} keys; ${report.filter(([n, , d]) => d === kOf(n)).length} with ${K} (n = 9: ${K9}) distinct-sided seeds`);
+for (const [n, key, d, r] of report) if (d < kOf(n)) console.log(`  n=${n} ${key.padEnd(10)} distinct ${d}, with repeated sides ${r}`);
+if (short.length) console.log(`(${short.length} keys hold fewer than ${2 * K} (n = 9: ${2 * K9}) seeds in all)`);
 
 const body = JSON.stringify(bank);
 fs.writeFileSync(path.join(__dirname, '..', 'src', 'bank.js'),

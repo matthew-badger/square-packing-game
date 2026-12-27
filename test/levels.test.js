@@ -1,5 +1,5 @@
 // Run from the game folder:  node test/levels.test.js
-// Checks every claim in src/levels.js, including the searches showing that the 5- and
+// Checks every claim in src/levels.js about levels 1 to 29 and 30 to 179, including the searches showing that the 5- and
 // 6-square puzzles and the level 12 (psi) puzzle are the smallest of their kind.
 'use strict';
 const { execFileSync } = require('child_process');
@@ -17,13 +17,18 @@ const L = LV.LEVELS;
 
 console.log('coverage');
 const expected = ['4:windowpane', '5:shelf', '6:column',
-  ...F.STRATEGIES[7].map(s => '7:' + s.id), ...F.STRATEGIES[8].map(s => '8:' + s.id)];
+  ...[7, 8, 9].flatMap(n => F.STRATEGIES[n].map(s => `${n}:${s.id}`))];
 const got = L.map(l => `${l.n}:${l.id}`);
-check('29 levels', L.length === 29 && LV.COUNT === 29);
+check('179 levels', L.length === 179 && LV.COUNT === 179);
 check('every strategy exactly once', got.length === new Set(got).size &&
   expected.every(k => got.includes(k)) && got.every(k => expected.includes(k)));
-check('numbered 1..29 in order', L.every((l, i) => l.level === i + 1));
-check('get() and byStrategy()', LV.get(12).id === 'psi' && LV.byStrategy(7, 'top').level === 6 && !LV.get(30));
+check('numbered 1..179 in order', L.every((l, i) => l.level === i + 1));
+check('get() and byStrategy()', LV.get(12).id === 'psi' && LV.byStrategy(7, 'top').level === 6 && !LV.get(180));
+// saved progress is keyed by level number, so the levels of v0.2.0 may never move
+const V020 = 'windowpane shelf column center right top nu chi omicron theta pi psi rho beta phi tau epsilon lambda ' +
+  'kappa upsilon sigma gamma iota alpha delta zeta mu eta xi';
+check('levels 1..29 are those of v0.2.0', L.slice(0, 29).map(l => l.id).join(' ') === V020);
+const OLD = L.slice(0, 29), NEW = L.slice(29);
 
 console.log('puzzles');
 for (const l of L) {
@@ -88,11 +93,31 @@ console.log('stars and reduction');
 const REDUCE = { shelf: 'windowpane', column: 'shelf', center: 'column', right: 'column',
   beta: 'center', theta: 'center', pi: 'center', rho: 'center', chi: 'center',
   omicron: 'top', phi: 'top', nu: 'right', tau: 'right', psi: 'right' };
-check('reduces-to matches the paper\'s list', L.every(l => (REDUCE[l.id] || null) === l.reducesTo));
+check('reduces-to matches the paper\'s list', OLD.every(l => (REDUCE[l.id] || null) === l.reducesTo));
 const starsFor = l => l.n <= 6 ? 1 : l.n === 7 ? (l.reducesTo ? 2 : 3) : (l.reducesTo ? 3 : 4);
-check('stars follow the rule (reduce = one star easier)', L.every(l => l.stars === starsFor(l)),
-  L.filter(l => l.stars !== starsFor(l)).map(l => l.id).join(' '));
-check('stars never go down along the path', L.every((l, i) => i === 0 || l.stars >= L[i - 1].stars));
+check('stars of levels 1..29 follow the rule (reduce = one star easier)', OLD.every(l => l.stars === starsFor(l)),
+  OLD.filter(l => l.stars !== starsFor(l)).map(l => l.id).join(' '));
+check('stars never go down along levels 1..29, nor along 30..179',
+  [OLD, NEW].every(P => P.every((l, i) => i === 0 || l.stars >= P[i - 1].stars)));
+{
+  // the 9-square levels: puzzles, reduction and difficulty as in the files they come from
+  const read = f => JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'tools', f), 'utf8'));
+  const cat = new Map(read('L9.json').strategies.map(x => [x.name, x])), tries = read('difficulty.json');
+  const { reducesTo } = require('../tools/build_nine.js');
+  check('9 squares: every puzzle is the catalogue\'s witness', NEW.every(l => l.s.join() === cat.get(l.id).witness.join()));
+  check('8 squares: the computed reduction gives the paper\'s list',
+    F.STRATEGIES[8].every(st => reducesTo(st.terms, 8) === (REDUCE[st.id] || null)));
+  check('9 squares: reduces-to is the computed reduction', NEW.every(l => reducesTo(cat.get(l.id).terms, 9) === l.reducesTo),
+    `${NEW.filter(l => l.reducesTo).length} reduce, ${NEW.filter(l => !l.reducesTo).length} do not`);
+  const t = l => tries[l.id].plays / tries[l.id].wins;
+  // the table stores log2 of the tries to two decimals
+  check('9 squares: the levels run from the easiest to the hardest as measured',
+    NEW.every((l, i) => i === 0 || Math.log2(t(l)) >= Math.log2(t(NEW[i - 1])) - 0.011));
+  const want = l => 2 + [64, 128, 512].filter(x => t(l) >= x).length;
+  check('9 squares: stars by tries (64, 128, 512)', NEW.every(l => l.stars === want(l) || Math.abs(Math.log2(t(l)) % 1) < 0.01 || Math.abs(Math.log2(t(l)) % 1) > 0.99),
+    [2, 3, 4, 5].map(k => `${NEW.filter(l => l.stars === k).length} with ${k}`).join(', '));
+  check('every simulated puzzle was solved often enough to measure', Object.values(tries).every(x => x.wins >= 400));
+}
 check('top comes before the 3-star 8-square levels', LV.byStrategy(7, 'top').level <
   Math.min(...L.filter(l => l.n === 8 && l.stars === 3).map(l => l.level)));
 check('a reducing level builds on an earlier level of that strategy',
@@ -102,7 +127,7 @@ console.log('fixed shuffle');
 let order = null;
 try { order = execFileSync('python3', [path.join(__dirname, '..', 'tools', 'level_order.py')], { encoding: 'utf8' }).trim().split('\n'); }
 catch (e) { console.log('  [ - ] python3 not available; shuffle not re-derived'); }
-if (order) check('order equals tools/level_order.py (seeds 20261021, 20261022)', order.join() === L.map(l => l.id).join());
+if (order) check('order of levels 1..29 equals tools/level_order.py (seeds 20261021, 20261022)', order.map(x => x.trim()).join() === OLD.map(l => l.id).join());
 
 console.log(failures ? `\n${failures} FAILED` : '\nALL CHECKS PASSED');
 process.exit(failures ? 1 : 0);

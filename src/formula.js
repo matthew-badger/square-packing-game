@@ -1,5 +1,5 @@
 /*
- * formula.js — exact formulas, strategy ledger and canonical placements for L*_n, n <= 8.
+ * formula.js — exact formulas, strategy ledger and canonical placements for L*_n, n <= 9.
  *
  * Input is a side vector s = [s_0, ..., s_{n-1}] of positive integers, sorted
  * non-increasingly.  Every value and every coordinate is a signed sum of sides, so all
@@ -13,12 +13,18 @@
  *     n = 6   column   s_1+s_4+s_5
  *     n = 7   top / center / right                      (three strategies)
  *     n = 8   alpha .. psi                              (twenty-three strategies)
+ *     n = 9   nine1 .. nine150                          (nine.js, from the catalogue)
  * Strategy k is realised by an explicit packing valid at L = max(L*_{n-1}, strategy_k).
  *
- * Runs in the browser (global SPFormula) and under Node (module.exports).
+ * The catalogue states L*_9 as max(L*_6, min_k strategy_k).  That is the same number: L*_9 is
+ * at least L*_8, which is at least L*_6.
+ *
+ * Runs in the browser (global SPFormula, needs SPNine) and under Node (module.exports).
  */
 (function (root) {
   'use strict';
+  const NINE = typeof module !== 'undefined' && module.exports ? require('./nine.js') : root.SPNine;
+  const MAX_N = 9;
 
   // ---------------------------------------------------------------- term sets
   const C0 = [0, 5, 6], C3 = [1, 3, 6], R = [1, 4, 5, 6], W = [3, 4, 5, 6], H = [1, 2, 5];
@@ -30,7 +36,7 @@
 
   // Strategies per n, in display order.  n = 8 uses the canonical alpha..psi order
   // (descending essentiality on the s_0 = 44 slice); n = 7 uses the panel order
-  // top / center / right.
+  // top / center / right; n = 9 the order and the names of the catalogue.
   const STRATEGIES = {
     4: [],
     5: [{ id: 'shelf', terms: [[2, 3, 4]] }],
@@ -65,6 +71,7 @@
       { id: 'chi', terms: [[0, 5, 6, 7], C3] },
       { id: 'psi', terms: [[1, 4, 5, 6, 7]] },
     ],
+    9: NINE.map(([terms], k) => ({ id: 'nine' + (k + 1), terms: terms.split(' ').map(t => [...t].map(Number)) })),
   };
 
   // Display names.  The n <= 6 names are provisional.
@@ -78,6 +85,7 @@
     pair: 'pair', windowpane: 'windowpane', shelf: 'shelf', column: 'column',
     top: 'top', center: 'center', right: 'right',
   }, GREEK);
+  for (const st of STRATEGIES[9]) DISPLAY[st.id] = st.id;
 
   // ---------------------------------------------------------------- arithmetic
   function termSum(s, t) {
@@ -97,8 +105,8 @@
   }
 
   function checkInput(s) {
-    if (!Array.isArray(s) || s.length < 1 || s.length > 8)
-      throw new RangeError('expected 1 to 8 sides');
+    if (!Array.isArray(s) || s.length < 1 || s.length > MAX_N)
+      throw new RangeError(`expected 1 to ${MAX_N} sides`);
     for (let i = 0; i < s.length; i++) {
       if (!Number.isSafeInteger(s[i]) || s[i] <= 0)
         throw new RangeError('sides must be positive integers');
@@ -239,14 +247,37 @@
       7: [L - s[7], L - s[7]] }, 8),
   };
 
+  // n = 9: the catalogue's corners, written as signed sums of L and sides ('L-s1-s8', 's2+s3',
+  // '0'), or as the larger of two such sums ('max(s5,s6+s8)').  Read into functions on demand.
+  function coordinate(text) {
+    const m = /^max\((.*)\)$/.exec(text);
+    if (m) {
+      const parts = m[1].split(',').map(coordinate);
+      return (s, L) => Math.max(...parts.map(f => f(s, L)));
+    }
+    if (!/^(0|[+-]?(L|s\d)([+-](L|s\d))*)$/.test(text)) throw new SyntaxError('bad coordinate ' + text);
+    const parts = [...text.matchAll(/([+-]?)(L|s(\d))/g)].map(([, sg, what, i]) => [sg === '-' ? -1 : 1, what === 'L' ? -1 : +i]);
+    return (s, L) => parts.reduce((v, [g, i]) => v + g * (i < 0 ? L : s[i]), 0);
+  }
+  const place9 = new Map();
+  function placeNine(id, s, L) {
+    let corners = place9.get(id);
+    if (!corners) {
+      const row = NINE[id.slice(4) - 1];
+      corners = row[1].split('|').map(xy => xy.split(' ').map(coordinate));
+      place9.set(id, corners);
+    }
+    return corners.map(xy => xy.map(f => f(s, L)));
+  }
+
   /** Canonical placement of strategy `id` for s at side L (n <= 6: id is ignored). */
   function place(id, s, L) {
     const n = s.length;
     if (n <= 6) return placeBase(s, L);
     const table = n === 7 ? PLACE7 : PLACE8;
-    const f = table[id];
-    if (!f) throw new RangeError(`no strategy ${id} for n = ${n}`);
-    return f(s, L);
+    const known = n === 9 ? STRATEGIES[9].some(st => st.id === id) : table[id];
+    if (!known) throw new RangeError(`no strategy ${id} for n = ${n}`);
+    return n === 9 ? placeNine(id, s, L) : table[id](s, L);
   }
 
   /** True iff P packs the squares of s inside [0,L]^2 with disjoint interiors. */
@@ -289,7 +320,7 @@
 
   // Every term in the formula tree up to level n (the pair, then each level's terms).
   const TREE_TERMS = {};
-  for (let n = 1; n <= 8; n++) {
+  for (let n = 1; n <= MAX_N; n++) {
     const seen = new Map();
     const add = t => { if (Math.max(...t) < n) seen.set(t.join(','), t); };
     if (n >= 2) add([0, 1]);
@@ -323,7 +354,7 @@
 
   /*
    * Floor attribution: the smallest m with L*_m(s_0..s_{m-1}) = L*_n(s), and the
-   * strategies binding at that level.  Since L*_2 = L*_3 = L*_4, m lies in {2,5,6,7,8};
+   * strategies binding at that level.  Since L*_2 = L*_3 = L*_4, m lies in {2,5,6,7,8,9};
    * m = 2 means the pair s_0+s_1 decides.  At level m >= 5 the min is strictly above
    * L*_{m-1}, so the binding strategies are exactly that level's winners.
    */
@@ -400,7 +431,7 @@
   }
 
   const api = {
-    STRATEGIES, DISPLAY, TERM_NAMES,
+    MAX_N, STRATEGIES, DISPLAY, TERM_NAMES,
     Lstar, analyze, place, isPacking, chainAxis, tightChains, strategyValue, termSum, termLabel,
     attribution: s => { checkInput(s); return attribution(s, lstar(s, s.length)); },
     _lstar: lstar, _ledgerAt: ledgerAt,

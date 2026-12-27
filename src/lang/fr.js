@@ -22,10 +22,10 @@
     'btn.new': 'Nouveau défi',
     'label.orSides': 'Ou saisissez vos propres côtés',
     'btn.load': 'Jouer',
-    'err.count': 'Saisissez entre 4 et 8 longueurs de côté.',
+    'err.count': 'Saisissez entre 4 et 9 longueurs de côté.',
     'err.range': 'Les côtés doivent être des nombres entiers de 1 à 999.',
 
-    'aria.board': 'Plateau. Faites glisser les carrés du bac jusqu’au cadre, ou utilisez le clavier : les touches 1 à 8 choisissent un carré, Entrée le place, les flèches le déplacent.',
+    'aria.board': 'Plateau. Faites glisser les carrés du bac jusqu’au cadre, ou utilisez le clavier : les touches 1 à 9 choisissent un carré, Entrée le place, les flèches le déplacent.',
 
     'prog.inside': '{k} sur {n} dans le cadre',
     'prog.showing': 'Empilement de référence affiché',
@@ -106,7 +106,7 @@
     'help.snap': "Les bords s’aimantent aux parois et aux autres carrés. Lâchez un carré près d’une place libre et il s’y glisse.",
     'help.push': '<kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> poussent tous les carrés du cadre vers une paroi.',
     'help.turn': '<kbd>Q</kbd> <kbd>E</kbd> font tourner d’un quart de tour les carrés du cadre ; <kbd>H</kbd> <kbd>V</kbd> les retournent en miroir.',
-    'help.keys': 'Sur le plateau : <kbd>1</kbd>–<kbd>8</kbd> choisissent un carré (1 est le plus grand), <kbd>Entrée</kbd> le place dans le cadre, les flèches l’amènent au bord suivant, <kbd>Maj</kbd> + flèches les poussent tous, <kbd>Suppr</kbd> le renvoie au bac.',
+    'help.keys': 'Sur le plateau : <kbd>1</kbd>–<kbd>9</kbd> choisissent un carré (1 est le plus grand), <kbd>Entrée</kbd> le place dans le cadre, les flèches l’amènent au bord suivant, <kbd>Maj</kbd> + flèches les poussent tous, <kbd>Suppr</kbd> le renvoie au bac.',
     'help.double': "Double-cliquez ou touchez deux fois un carré pour le renvoyer au bac.",
     'help.amber': 'Le carré ambre est le plus petit.',
     'help.rank': "Dans les indices et une fois le cadre rempli, les anneaux pleins marquent une ligne de gauche à droite, et les anneaux en pointillés une ligne de bas en haut.",
@@ -153,8 +153,8 @@
     'adv.note': "« Montrez-moi » nomme aussi la stratégie et affiche la formule du cadre.",
 
     'about.eyebrow': 'À propos',
-    'about.what': 'L*<sub>n</sub> est le côté du plus petit cadre carré qui contient n carrés donnés sans chevauchement, côtés parallèles au cadre. Jusqu’à huit carrés, des formules exactes donnent L*<sub>n</sub> ; le jeu en tire chaque cadre, chaque indice et chaque solution, sans recherche.',
-    'about.papers': 'Les formules sont démontrées dans deux articles : {a} et {b}.',
+    'about.what': 'L*<sub>n</sub> est le côté du plus petit cadre carré qui contient n carrés donnés sans chevauchement, côtés parallèles au cadre. Jusqu’à neuf carrés, des formules exactes donnent L*<sub>n</sub> ; le jeu en tire chaque cadre, chaque indice et chaque solution, sans recherche.',
+    'about.papers': 'Les formules jusqu’à huit carrés sont démontrées dans deux articles : {a} et {b}. La formule pour neuf carrés, avec ses 150 stratégies, provient de {c} (CC BY 4.0).',
     'about.source': 'Code source, signalements et corrections : {repo}.',
     'about.draft': 'Cette traduction est un brouillon en attente de relecture par un locuteur natif. Les corrections sont les bienvenues sur la page du projet.',
     'about.drafts': 'Brouillons en attente de relecture par des locuteurs natifs : {list}. Les corrections sont les bienvenues sur la page du projet.',

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Square Packing</title>
-<meta name="description" content="Pack 4 to 8 squares into the smallest square frame. Every answer comes from the exact formulas for L*_n.">
+<meta name="description" content="Pack 4 to 9 squares into the smallest square frame. Every answer comes from the exact formulas for L*_n.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-CD3VBN7K69"></script>
@@ -49,7 +49,7 @@
   /* square colours by size, largest first; the smallest is always amber.  Tuned so every
      pair stays apart (CIEDE2000 >= 12.9) under simulated protan, deutan and tritan vision */
   --rank-0: #7491fd; --rank-1: #ff6151; --rank-2: #11b981; --rank-3: #d27eb1;
-  --rank-4: #a0ebff; --rank-5: #ffff7a; --rank-6: #c3c8c6; --rank-last: #f2b800;
+  --rank-4: #a0ebff; --rank-5: #ffff7a; --rank-6: #c3c8c6; --rank-7: #fcdeba; --rank-last: #f2b800;
   --chain-h: #141a2a; --chain-v: #6b4fd8; --chain-slack: #a3acbd;
   --font-cjk: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Noto Sans SC';
   --font-display: 'Archivo', var(--font-cjk), 'Noto Sans Devanagari', 'Helvetica Neue', Arial, sans-serif;
@@ -195,8 +195,11 @@ main {
 .answer-plain:empty { display: none; }
 .levels-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .levels-head span { color: var(--muted); font-size: 15px; }
-.lv-group { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.lv-title { display: flex; align-items: center; gap: 10px; font: 800 15px var(--font-display); }
+.lv-group { margin-top: 8px; }
+.lv-group .lv-grid { margin-top: 8px; }
+.lv-group summary { cursor: pointer; color: var(--ink); border-radius: 6px; padding: 4px 0; list-style-position: inside; }
+.lv-group[open] { padding-bottom: 6px; }
+.lv-title { display: inline-flex; vertical-align: middle; align-items: center; gap: 10px; font: 800 15px var(--font-display); }
 .lv-title .stars svg { width: 16px; height: 16px; }
 .lv-title small { font: 400 14px var(--font-body); color: var(--muted); }
 .lv-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -232,7 +235,7 @@ canvas.dragging { cursor: grabbing !important; }
 
 /* answer (moves to the solved card and the Advanced panel in later steps) */
 .answer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 15px; }
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; max-height: 132px; overflow-y: auto; }   /* nine squares can tie in dozens of ways */
 .tabs button { padding: 3px 10px; font: 600 14px var(--font-mono); border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); }
 .tabs button[aria-selected="true"] { background: var(--accent-soft); border-color: var(--ink); }
 .strategy { font: 800 22px var(--font-display); margin: 0 0 4px; }
@@ -409,7 +412,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       <section class="free-panel" id="free-panel" hidden aria-labelledby="free-n-label">
         <div class="option"><span id="free-n-label" data-i18n="free.howMany">How many squares?</span>
           <div class="n-chips" id="n-chips" role="group" aria-labelledby="free-n-label">
-            <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button>
+            <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button>
           </div>
         </div>
         <button type="button" class="btn primary" id="new-puzzle" data-i18n="free.newRandom">New random puzzle</button>
@@ -555,6 +558,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
 <script>/*INLINE:lang/hi.js*/</script>
 <script>/*INLINE:lang/pt.js*/</script>
 <script>/*INLINE:lang/zh.js*/</script>
+<script>/*INLINE:nine.js*/</script>
 <script>/*INLINE:formula.js*/</script>
 <script>/*INLINE:board.js*/</script>
 <script>/*INLINE:reveal.js*/</script>
@@ -624,7 +628,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
 
   function parseSides(text) {
     const parts = text.trim().split(/[\s,;.]+/).filter(Boolean);
-    if (parts.length < 4 || parts.length > 8) return { error: T('err.count') };
+    if (parts.length < 4 || parts.length > F.MAX_N) return { error: T('err.count') };
     const s = parts.map(Number);
     if (s.some(v => !Number.isInteger(v) || v < 1 || v > 999))
       return { error: T('err.range') };
@@ -980,13 +984,23 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     box.textContent = '';
     const cur = playing.kind === 'level' ? playing.level : saved.current;
     $('levels-count').textContent = T('levels.solved', { k: PG.solvedCount(saved), n: LV.COUNT });
-    for (let k = 1; k <= LV.MAX_STARS; k++) {
-      const list = LV.LEVELS.filter(l => l.stars === k);
-      if (!list.length) continue;
-      const g = document.createElement('div');
+    // groups in play order: levels up to 8 squares by stars, then 9 squares by stars.  Each
+    // folds away; the one with the current level starts open, and a choice made by hand stays.
+    const groups = new Map();
+    for (const l of LV.LEVELS) {
+      const key = `${l.n === 9 ? 9 : 8}:${l.stars}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(l);
+    }
+    for (const [key, list] of groups) {
+      const k = list[0].stars;
+      const g = document.createElement('details');
       g.className = 'lv-group';
+      g.open = key in groupOpen ? groupOpen[key] : list.some(l => l.level === cur);
+      const head = document.createElement('summary');
+      head.addEventListener('click', () => { groupOpen[key] = !g.open; });
       const lo = Math.min(...list.map(l => l.n)), hi = Math.max(...list.map(l => l.n));
-      const title = document.createElement('div');
+      const title = document.createElement('span');
       title.className = 'lv-title';
       const st = document.createElement('span');
       st.className = 'stars';
@@ -995,7 +1009,10 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       st.innerHTML = starsHTML(k);
       const txt = document.createElement('span');
       txt.textContent = lo === hi ? T('opt.nsq', { n: lo }) : T('levels.range', { a: lo, b: hi });
-      title.append(st, txt);
+      const cnt = document.createElement('small');
+      cnt.textContent = T('levels.solved', { k: list.filter(l => PG.isSolved(saved, l.level)).length, n: list.length });
+      title.append(st, txt, cnt);
+      head.appendChild(title);
       const grid = document.createElement('div');
       grid.className = 'lv-grid';
       for (const l of list) {
@@ -1023,12 +1040,16 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
         b.addEventListener('click', () => { closeMenu(); loadLevel(l.level); });
         grid.appendChild(b);
       }
-      g.append(title, grid);
+      g.append(head, grid);
       box.appendChild(g);
+      // canvases need their size, so a group is drawn when it is open in the open menu
+      const mine = draws.splice(0);
+      const paint = () => { if (menu.open && g.open) requestAnimationFrame(() => mine.forEach(f => f())); };
+      g.addEventListener('toggle', paint);
+      paint();
     }
-    // canvases need their size, so they are drawn once the menu is open
-    if (menu.open) requestAnimationFrame(() => draws.forEach(f => f()));
   }
+  const groupOpen = {};
   const thumbs = {};
   function thumb(l) {
     if (!thumbs[l.level]) {
@@ -1059,14 +1080,14 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   const TURNS = { q: 'ccw', e: 'cw', h: 'flipH', v: 'flipV' };
 
   // ------------------------------------------------------------------ keyboard on the board
-  // 1-8 pick a square, Enter places it, arrows step it to the next edge (Alt: one unit),
+  // 1-9 pick a square, Enter places it, arrows step it to the next edge (Alt: one unit),
   // Delete sends it back, Escape lets go.  Shift + arrows still push everything.
   const sr = $('sr');
   const say = msg => { sr.textContent = ''; setTimeout(() => { sr.textContent = msg; }, 30); };
   $('board').addEventListener('keydown', e => {
     if (!seed || e.metaKey || e.ctrlKey) return;
     const n = seed.n, sideOf = i => seed.s[i];
-    if (/^[1-8]$/.test(e.key) && +e.key <= n) {
+    if (/^[1-9]$/.test(e.key) && +e.key <= n) {
       e.preventDefault();
       const r = board.select(+e.key - 1);
       if (r) say(T('kb.selected', { s: sideOf(r.i), k: r.i + 1, n }));
@@ -1121,6 +1142,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     author: 'Matthew Badger',
     repo: 'https://github.com/matthew-badger/square-packing-game',
     papers: ['2610.22622', '2610.28504'],
+    catalog: 'https://github.com/matthew-badger/square-packing-catalog',
     fonts: ['Archivo', 'Atkinson Hyperlegible', 'JetBrains Mono', 'Noto Sans Devanagari'],
   };
   const link = (href, text) => {
@@ -1131,7 +1153,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   function renderAbout() {
     const [a, b] = ABOUT.papers.map(id => link(`https://arxiv.org/abs/${id}`, `arXiv:${id}`));
     $('about-what').innerHTML = T('about.what');
-    $('about-papers').innerHTML = T('about.papers', { a, b });
+    $('about-papers').innerHTML = T('about.papers', { a, b, c: link(ABOUT.catalog, 'square-packing-catalog') });
     $('about-source').innerHTML = T('about.source', { repo: link(ABOUT.repo, ABOUT.repo.replace(/^https:\/\//, '')) });
     const drafts = I.codes().filter(c => !I.META[c].reviewed).map(c => I.META[c].name);
     $('about-langs').textContent = !I.META[I.lang].reviewed ? T('about.draft')
