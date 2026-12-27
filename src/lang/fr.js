@@ -77,6 +77,8 @@
     'corner.ur': 'en haut à droite',
     'hint.groupH': '({j}) {list} se suivent de gauche à droite sans se chevaucher, et {sum} = {L} couvre toute la largeur',
     'hint.groupV': '({j}) {list} se suivent de bas en haut sans se chevaucher, et {sum} = {L} couvre toute la hauteur',
+    'hint.groupSep': ' ; ',
+    'hint.end': '.',
     'hint.ghost': 'Le {s} va là où l’indique le contour en pointillés.',
     'hint.ghostNone': 'Chaque carré occupe un coin : les coins ci-dessus les placent donc tous.',
 
@@ -152,7 +154,7 @@
     'aria.mode': 'Mode',
     'free.howMany': 'Combien de carrés ?',
     'free.ways': 'Combien de stratégies fonctionnent ?',
-    'opt.any': 'Toutes',
+    'opt.any': 'Mixte',
     'free.newRandom': 'Nouveau défi au hasard',
     'adv.title': 'Avancé',
     'adv.note': "« Montrez-moi » nomme aussi la stratégie et affiche la formule du cadre.",

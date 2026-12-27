@@ -11,7 +11,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 ROOT = Path(__file__).resolve().parent.parent
-data = json.loads((ROOT / 'release' / 'review' / 'strings.json').read_text())
+data = json.loads((ROOT / 'release' / 'review' / 'strings.json').read_text(encoding='utf-8'))
 
 ARIAL = 'Arial'
 HEAD = Font(name=ARIAL, bold=True, color='FFFFFF')
@@ -49,6 +49,12 @@ INSTRUCTIONS = [
 VARIETY = {
     'es': 'This draft targets neutral Latin American Spanish, as used in Mexico, rather than the Spanish of Spain.',
     'pt': 'This draft targets Brazilian Portuguese.',
+    'ar': 'This draft targets Modern Standard Arabic, with the digits 0-9 because they are the ones drawn on the squares.',
+    'bn': 'This draft uses the digits 0-9 because they are the ones drawn on the squares.',
+    'ur': 'This draft uses the digits 0-9 because they are the ones drawn on the squares.',
+    'de': 'This draft addresses the player with the informal "du".',
+    'id': 'This draft addresses the player with the informal "kamu".',
+    'ru': 'This draft addresses the player with the polite "вы".',
 }
 
 

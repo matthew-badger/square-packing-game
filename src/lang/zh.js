@@ -76,6 +76,8 @@
     'corner.ur': '右上角',
     'hint.groupH': '（{j}）{list} 从左到右互不重叠，{sum} = {L} 正好占满宽度',
     'hint.groupV': '（{j}）{list} 从下到上互不重叠，{sum} = {L} 正好占满高度',
+    'hint.groupSep': '；',
+    'hint.end': '。',
     'hint.ghost': '边长为 {s} 的正方形放在虚线框的位置。',
     'hint.ghostNone': '每个正方形都占一个角，上面列出的角已经确定了全部位置。',
 

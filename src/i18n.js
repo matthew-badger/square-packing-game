@@ -10,6 +10,8 @@
  * that calls add(code, table, { name, reviewed }); a language not yet checked by a native
  * speaker is marked reviewed: false and the menu labels it as a draft.  Plurals use the
  * browser's plural rules for the language (French and Hindi treat 0 as singular).
+ * A language written right to left is added with dir: 'rtl'; its sums and formulas go through
+ * ltr() so that they keep their order.
  * test/i18n.test.js checks that every language has exactly the English keys and that
  * every answer and hint renders in it.  Context for translators: the notes in tools/review_sheets.js.
  *
@@ -24,6 +26,17 @@
     try { rules = new Intl.PluralRules(code); } catch (e) { /* very old browser */ }
     return (n, one, other) => ((rules ? rules.select(n) === 'one' : n === 1) ? one : other);
   }
+  /**
+   * (n, { one, few, many, other, ... }) chooser for languages with more than two forms, such as
+   * Russian and Arabic.  A form left out falls back to `other`.
+   */
+  function forms(code) {
+    let rules = null;
+    try { rules = new Intl.PluralRules(code); } catch (e) { /* very old browser */ }
+    return (n, f) => { const k = rules ? rules.select(n) : 'other'; return k in f ? f[k] : f.other; };
+  }
+  /** Left-to-right mathematics inside right-to-left text: wrapped in Unicode isolates. */
+  const ltr = x => `\u2066${x}\u2069`;
   const pl = plural('en');
 
   const en = {
@@ -139,6 +152,8 @@
     'hint.nothing': 'nothing',
     'hint.groupH': '({j}) {list} sit left to right without overlapping, and {sum} = {L} spans the width',
     'hint.groupV': '({j}) {list} sit bottom to top without overlapping, and {sum} = {L} spans the height',
+    'hint.groupSep': '; ',
+    'hint.end': '.',
     'hint.ghost': 'The {s} goes where the dashed outline shows.',
     'hint.ghostNone': 'Every square holds a corner, so the corners above already place them all.',
     'corner.ll': 'lower left',
@@ -224,8 +239,10 @@
     const table = STR[lang];
     let v = table && key in table ? table[key] : en[key];
     if (v === undefined) return key;
-    if (typeof v === 'function') return v(p || {});
-    return p ? v.replace(/\{(\w+)\}/g, (m, k) => (k in p ? String(p[k]) : m)) : v;
+    if (typeof v === 'function') v = v(p || {});
+    else if (p) v = v.replace(/\{(\w+)\}/g, (m, k) => (k in p ? String(p[k]) : m));
+    // "107 × 107" and "= 107" stay on one line; a long sum may still break at a plus sign
+    return v.replace(/ ([=×]) /g, '\u00a0$1\u00a0');
   }
 
   /** A list of names joined with commas and the language's "and". */
@@ -235,7 +252,7 @@
   }
 
   const api = {
-    t, list, STR, META, plural,
+    t, list, STR, META, plural, forms, ltr,
     /** Register a language. */
     add(code, table, meta) { STR[code] = table; META[code] = Object.assign({ name: code, reviewed: false }, meta); },
     /** Languages in menu order: English first, then by name. */
@@ -243,6 +260,8 @@
     /** The menu label: the language's own name, and its own word for "draft" if unreviewed. */
     label(code) { const m = META[code]; return m.reviewed ? m.name : `${m.name} (${STR[code]['lang.draft']})`; },
     get lang() { return lang; },
+    /** 'ltr' or 'rtl': the direction of the current language. */
+    get dir() { return META[lang].dir || 'ltr'; },
     setLang(l) { lang = STR[l] ? l : 'en'; return lang; },
     /** The language to start in: a saved choice, else the browser's, else English. */
     pick(saved, browser) {

@@ -116,6 +116,8 @@ const NOTE = {
   'hint.nothing': 'Used when a corner is empty.',
   'hint.groupH': 'Starts with a number in brackets that matches a numbered ring on the board. {list} is side lengths such as "19, 8, 9" and {sum} the same with plus signs.',
   'hint.groupV': 'As above, for squares stacked bottom to top.',
+  'hint.groupSep': 'Between the numbered lines of squares in one hint. Include any space your language needs.',
+  'hint.end': 'Full stop at the end of that hint.',
   'hint.ghost': 'The board shows a dashed outline where the square goes.',
   'levels.solved': 'Beside the Levels heading in the menu, e.g. "7 of 100 solved"; also beside each group of levels.',
   'levels.range': 'Group title in the level list, e.g. "7 to 8 squares".',
@@ -141,7 +143,13 @@ const NOTE = {
 
 /** Parameters used to show what a code-built entry produces. */
 const SAMPLES = {
-  'opt.nsq': [{ n: 7 }],
+  'opt.nsq': [{ n: 4 }, { n: 7 }],
+  'goal.fit': [{ n: 4 }, { n: 7 }],
+  'level.wayK': [{ k: 2 }, { k: 4 }],
+  'status.packed': [{ n: 4, L: 36 }, { n: 7, L: 36 }],
+  'status.overflowK': [{ k: 2 }, { k: 5 }],
+  'verdict.tied': [{ k: 2, L: 41, list: 'α, β', fl: 'L*₆ = 35' }, { k: 5, L: 41, list: 'α, β, γ, δ, ε', fl: 'L*₆ = 35' }],
+  'verdict.kFit': [{ k: 2, L: 41, list: 'α, β' }, { k: 5, L: 41, list: 'α, β, γ, δ, ε' }],
   'status.usedHints': [{ h: 1 }, { h: 3 }],
   'status.toGo': [{ k: 1 }, { k: 4 }],
   'verdict.setBy': [{ m: 6, k: 1, list: 'column', terms: 's₁+s₄+s₅', L: 41 }, { m: 7, k: 2, list: 'top and center', terms: 'C₀, W', L: 38 }],
@@ -151,7 +159,8 @@ const SAMPLES = {
 const note = key => NOTE[key] || PREFIX[Object.keys(PREFIX).find(x => key.startsWith(x))] || '';
 
 
-const strip = s => String(s).replace(/<sub>(\d+)<\/sub>/g, (_, d) => d.split('').map(c => '₀₁₂₃₄₅₆₇₈₉'[+c]).join(''));
+// the invisible direction marks around sums in Arabic and Urdu are left out of the sheets
+const strip = s => String(s).replace(/[\u2066\u2069]/g, '').replace(/<sub>(\d+)<\/sub>/g, (_, d) => d.split('').map(c => '₀₁₂₃₄₅₆₇₈₉'[+c]).join(''));
 function show(code, key) {
   const v = I.STR[code][key];
   if (typeof v !== 'function') return strip(v);

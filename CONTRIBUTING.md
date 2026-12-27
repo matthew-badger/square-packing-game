@@ -11,9 +11,10 @@ the address bar shows them after `#`, for example `#19.16.13.12.10.9.8`.
 
 ## Reviewing a translation
 
-Five translations are drafts that no native speaker has checked yet: Spanish (neutral
-Latin American, as used in Mexico), French, Brazilian Portuguese, Hindi and Simplified
-Chinese. The game is written for a general audience, so plain, friendly wording matters
+Twelve translations are drafts that no native speaker has checked yet: Arabic (Modern
+Standard), Bengali, French, German, Hindi, Indonesian, Japanese, Portuguese (Brazilian),
+Russian, Simplified Chinese, Spanish (neutral Latin American, as used in Mexico) and Urdu.
+The game is written for a general audience, so plain, friendly wording matters
 more than technical precision, except in the Advanced answer panel. The menu marks each one as a draft in
 its own language.
 
@@ -37,8 +38,12 @@ credited in the README.
 
 Copy `src/lang/fr.js` to `src/lang/<code>.js`, translate every value (the English
 reference is the `en` table in `src/i18n.js`) and add a `<script>` line for it in
-`src/page.html`. Use `I.plural('<code>')` for counts, and set `list.sep` and `list.and`
-for joining names.
+`src/page.html`. Use `I.plural('<code>')` for counts, or `I.forms('<code>')` if the language
+has more than two forms (as in `src/lang/ru.js`), and set `list.sep` and `list.and` for
+joining names. For a language written from right to left, add `dir: 'rtl'` at the end of the
+file and wrap sums and formulas in `I.ltr(...)`, as in `src/lang/ar.js`. The bundled fonts
+cover Latin, Cyrillic and Devanagari; other scripts use the reader's system fonts, named at
+the end of the styles in `src/page.html`.
 
 ## Code
 

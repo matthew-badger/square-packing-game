@@ -2,11 +2,13 @@
 //
 // <dir> holds the unpacked Fontsource packages, made by
 //   npm pack @fontsource/archivo@5.3.0 @fontsource/atkinson-hyperlegible@5.3.0 \
-//            @fontsource/jetbrains-mono@5.3.0 @fontsource/noto-sans-devanagari@5.3.0
+//            @fontsource/jetbrains-mono@5.3.0 @fontsource/noto-sans-devanagari@5.3.0 \
+//            @fontsource/noto-sans@5.3.0
 //   for f in *.tgz; do mkdir -p "${f%.tgz}" && tar xzf "$f" -C "${f%.tgz}"; done
 //
 // Only the weights and character subsets the page uses are copied: the same set the Google
-// Fonts link used to serve.  Chinese uses the reader's system fonts (a CJK font is megabytes).
+// Fonts link used to serve, plus Cyrillic.  Chinese, Japanese, Arabic, Urdu and Bengali use the
+// reader's system fonts (a CJK font is megabytes; the others would add some 100 KB each).
 // build.js inlines fonts.css and turns each url(...) into a data URI, so the game makes no
 // requests to other sites.
 'use strict';
@@ -16,7 +18,8 @@ const path = require('path');
 const FONTS = [
   { pkg: 'archivo', family: 'Archivo', weights: [600, 800], subsets: ['latin', 'latin-ext'] },
   { pkg: 'atkinson-hyperlegible', family: 'Atkinson Hyperlegible', weights: [400, 700], subsets: ['latin', 'latin-ext'] },
-  { pkg: 'jetbrains-mono', family: 'JetBrains Mono', weights: [500, 600], subsets: ['latin', 'latin-ext', 'greek'] },
+  { pkg: 'jetbrains-mono', family: 'JetBrains Mono', weights: [500, 600], subsets: ['latin', 'latin-ext', 'greek', 'cyrillic'] },
+  { pkg: 'noto-sans', family: 'Noto Sans', weights: [400, 700], subsets: ['cyrillic'] },
   { pkg: 'noto-sans-devanagari', family: 'Noto Sans Devanagari', weights: [400, 700], subsets: ['devanagari'] },
 ];
 

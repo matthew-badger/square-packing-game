@@ -76,6 +76,8 @@
     'corner.ur': 'arriba a la derecha',
     'hint.groupH': '({j}) {list} van de izquierda a derecha sin solaparse, y {sum} = {L} cubre todo el ancho',
     'hint.groupV': '({j}) {list} van de abajo arriba sin solaparse, y {sum} = {L} cubre toda la altura',
+    'hint.groupSep': '; ',
+    'hint.end': '.',
     'hint.ghost': 'El {s} va donde indica el contorno discontinuo.',
     'hint.ghostNone': 'Cada cuadrado ocupa una esquina, así que las esquinas de arriba ya los colocan todos.',
 
@@ -151,7 +153,7 @@
     'aria.mode': 'Modo',
     'free.howMany': '¿Cuántos cuadrados?',
     'free.ways': '¿Cuántas estrategias funcionan?',
-    'opt.any': 'Todas',
+    'opt.any': 'Mixto',
     'free.newRandom': 'Nuevo desafío al azar',
     'adv.title': 'Avanzado',
     'adv.note': "“Ver cómo” también nombra la estrategia y muestra la fórmula del marco.",

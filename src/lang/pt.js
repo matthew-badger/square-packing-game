@@ -77,6 +77,8 @@
     'corner.ur': 'em cima à direita',
     'hint.groupH': '({j}) {list} ficam da esquerda para a direita sem se sobrepor, e {sum} = {L} cobre toda a largura',
     'hint.groupV': '({j}) {list} ficam de baixo para cima sem se sobrepor, e {sum} = {L} cobre toda a altura',
+    'hint.groupSep': '; ',
+    'hint.end': '.',
     'hint.ghost': 'O {s} vai onde mostra o contorno tracejado.',
     'hint.ghostNone': 'Cada quadrado ocupa um canto; então os cantos acima já posicionam todos.',
 
@@ -152,7 +154,7 @@
     'aria.mode': 'Modo',
     'free.howMany': 'Quantos quadrados?',
     'free.ways': 'Quantas estratégias funcionam?',
-    'opt.any': 'Todas',
+    'opt.any': 'Misto',
     'free.newRandom': 'Novo desafio aleatório',
     'adv.title': 'Avançado',
     'adv.note': "“Mostre como” também nomeia a estratégia e mostra a fórmula da moldura.",

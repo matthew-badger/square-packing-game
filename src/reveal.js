@@ -179,7 +179,7 @@
       const list = g.indices.map(i => s[i]);
       return T(g.axis === 'h' ? 'hint.groupH' : 'hint.groupV', { j: j + 1, list: list.join(', '), sum: list.join(' + '), L });
     });
-    steps.push({ kind: 'groups', html: groupText.join('; ') + '.' });
+    steps.push({ kind: 'groups', html: groupText.join(I.t('hint.groupSep')) + I.t('hint.end') });
 
     const inCorner = new Set(corners.map(c => c.i));
     let gi = n - 1;
