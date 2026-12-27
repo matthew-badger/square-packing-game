@@ -75,7 +75,7 @@ see [CONTRIBUTING.md](CONTRIBUTING.md), which also says how to add a language.
 
     node build.js       # writes docs/index.html
     npm test            # eight suites, under a minute
-    npm run test:full   # larger sweeps of every suite (several minutes), plus
+    npm run test:full   # larger sweeps of every suite (about half an hour), plus
                         # test/formula.test.js, which needs test/fixture_L8.json, made by:
                         # python3 test/make_fixture.py path/to/verify_L8_general.py
 
@@ -119,5 +119,5 @@ El juego tiene 100 niveles, que muestran todas las estrategias hasta nueve cuadr
 libre con desafíos al azar o con los lados que tú escribas. Todo el juego es un solo
 archivo, `docs/index.html`, que funciona sin servidor; solo la etiqueta de Google Analytics, que cuenta las
 visitas, contacta con otro sitio.
-Empieza en el idioma del navegador y recuerda la elección hecha en el menú de idiomas. La
-traducción al español (latinoamericano) es un borrador pendiente de revisión.
+Empieza en el idioma del navegador y recuerda la elección hecha en el menú de idiomas.
+Se agradecen las correcciones de hablantes nativos: véase [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés).
