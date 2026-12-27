@@ -88,7 +88,7 @@ console.log('3. Against exhaustive search: the frame works and the next smaller 
   const levels = LV.LEVELS.filter(l => l.n === 9);
   const some = FULL ? levels : levels.filter((_, i) => i % 10 === 0);
   let bad = some.filter(l => !fits(l.s, l.L) || fits(l.s, l.L - 1)).map(l => l.level);
-  check(`${some.length} of the 150 level puzzles`, !bad.length, bad.join(' '));
+  check(`${some.length} of the 71 level puzzles`, !bad.length, bad.join(' '));
   const N = FULL ? 1000 : 60;
   bad = [];
   for (let t = 0; t < N; t++) {

@@ -16,7 +16,7 @@ repository-code: "https://github.com/matthew-badger/square-packing-game"
 url: "https://tangentmeasure.com/square-packing-game/"
 abstract: >-
   A browser game on packing 4 to 9 axis-parallel squares into the smallest square
-  frame, with 179 levels (one for each optimal packing strategy up to nine squares) and
+  frame, with 100 levels (showing every optimal packing strategy up to nine squares) and
   a free-play mode. The frame side L*_n and every hint and answer are computed from the
   exact closed formulas for L*_n, n <= 9, and their canonical packings.
 keywords:

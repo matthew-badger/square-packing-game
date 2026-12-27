@@ -55,6 +55,8 @@
     'goal.fit': 'Fit all {n} squares in the frame.',
     'goal.frame': 'The frame is {L} by {L}.',
     'level.buildsOn': 'Builds on level {k}',
+    'level.way1': 'Only one strategy works here.',
+    'level.wayK': '{k} different strategies work here.',
     'btn.hint': 'Hint',
     'btn.noHints': 'No more hints',
     'btn.clearHints': 'Clear hints',
@@ -97,6 +99,8 @@
 
     // ---- Free play
     'free.howMany': 'How many squares?',
+    'free.ways': 'How many strategies work?',
+    'opt.any': 'Any',
     'opt.nsq': p => `${p.n} squares`,
     'free.newRandom': 'New random puzzle',
     'label.orSides': 'Or type your own side lengths',
@@ -111,6 +115,7 @@
     'ans.ledger': 'Every strategy, cheapest first',
     'ans.contacts': 'Contact table of this packing',
     'ans.pick': 'Show this packing',
+    'ans.way': 'Way {k}',
     'ans.floorRow': 'floor {Lm}',
     'verdict.n4': 'Four squares always fit in a frame of side s<sub>0</sub>+s<sub>1</sub>: the two largest side by side, the next two above them.',
     'verdict.unique1': 'The new term reaches {L}, above the floor {fl}, so the last square costs {d}.',

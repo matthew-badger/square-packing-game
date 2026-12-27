@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const F = require('../src/formula.js');
 const LV = require('../src/levels.js');
+const { differ } = require('../tools/tied_pool.js');
 
 let failures = 0;
 function check(name, ok, detail) {
@@ -16,14 +17,24 @@ const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 const L = LV.LEVELS;
 
 console.log('coverage');
-const expected = ['4:windowpane', '5:shelf', '6:column',
-  ...[7, 8, 9].flatMap(n => F.STRATEGIES[n].map(s => `${n}:${s.id}`))];
-const got = L.map(l => `${l.n}:${l.id}`);
-check('179 levels', L.length === 179 && LV.COUNT === 179);
-check('every strategy exactly once', got.length === new Set(got).size &&
-  expected.every(k => got.includes(k)) && got.every(k => expected.includes(k)));
-check('numbered 1..179 in order', L.every((l, i) => l.level === i + 1));
-check('get() and byStrategy()', LV.get(1).id === 'windowpane' && LV.byStrategy(7, 'top').id === 'top' && !LV.get(180) && !LV.get(0));
+const small = ['4:windowpane', '5:shelf', '6:column', ...[7, 8].flatMap(n => F.STRATEGIES[n].map(s => `${n}:${s.id}`))];
+const NINES = L.filter(l => l.n === 9);
+check('100 levels, numbered in order', L.length === 100 && LV.COUNT === 100 && L.every((l, i) => l.level === i + 1));
+check('up to 8 squares: every strategy has one level of its own', L.filter(l => l.n < 9).map(l => `${l.n}:${l.id}`).sort().join() === small.sort().join());
+{
+  const shown = new Set(NINES.flatMap(l => l.ids));
+  check('9 squares: every one of the 150 strategies wins in some level', F.STRATEGIES[9].every(s => shown.has(s.id)), `${shown.size}`);
+  check('no two levels have the same winners', new Set(L.map(l => l.id)).size === L.length);
+  const k = l => l.ids.length, mean = a => a.reduce((t, l) => t + k(l), 0) / a.length;
+  check('9 squares: one to four winners, one in each of the last ten levels, few before', NINES.every(l => k(l) <= 4) &&
+    L.slice(-10).every(l => l.n === 9 && k(l) === 1) && NINES.slice(0, -10).filter(l => k(l) === 1).length === 3,
+    [1, 2, 3, 4].map(w => `${w}: ${NINES.filter(l => k(l) === w).length}`).join(', '));
+  const by = [1, 2, 3, 4, 5].map(st => mean(NINES.filter(l => l.stars === st)));
+  check('4, 5, 6, 7 and 8 squares all come before the first level with 9', [4, 5, 6, 7, 8].every(n => L.find(l => l.n === n).level < NINES[0].level), `level ${NINES[0].level}`);
+  check('9 squares: no more winners on average from one star to the next', by.every((v, i) => !i || v < by[i - 1] + 0.1), by.map(v => v.toFixed(1)).join(' '));
+}
+check('get() and byStrategy()', LV.get(1).id === 'windowpane' && LV.byStrategy(7, 'top').id === 'top' &&
+  F.STRATEGIES[9].every(s => LV.byStrategy(9, s.id).ids.includes(s.id)) && !LV.get(101) && !LV.get(0));
 
 console.log('puzzles');
 for (const l of L) {
@@ -36,18 +47,19 @@ for (const l of L) {
     packs = F.isPacking(s, F.analyze(s.slice()).reveal[0].positions, Ls);
   } else {
     const a = F.analyze(s.slice());
-    winner = a.cls === 'unique' && a.winners.length === 1 && a.winners[0] === l.id &&
+    winner = a.cls === (l.ids.length === 1 ? 'unique' : 'tied') && a.winners.join('+') === l.id &&
       Ls > F.Lstar(s.slice(0, l.n - 1));
-    packs = F.isPacking(s, F.place(l.id, s, Ls), Ls);
+    packs = l.ids.every(id => F.isPacking(s, F.place(id, s, Ls), Ls)) &&
+      (l.ids.length === 1 || differ(s.slice(), Ls, l.ids));
   }
   const distinct = new Set(s).size === s.length;
   const sidesOk = l.id === 'psi'
     ? s[0] > s[1] && s[1] > s[2] && s[2] > s[3] && s[3] > s[4] && s[4] === s[5] && s[5] === s[6] && s[6] === s[7]
-    : distinct;
+    : l.ids.length > 1 ? new Set(s).size >= s.length - 1 : distinct || l.n === 9;
   check(`${tag}: ${s.join(' ')}, frame ${l.L}`,
     sorted && prim && Ls === l.L && winner && packs && sidesOk,
     [!sorted && 'not sorted', !prim && 'not primitive', Ls !== l.L && `L* is ${Ls}`,
-     !winner && 'not the only winner above the floor', !packs && 'canonical packing invalid',
+     !winner && 'other winners, or not above the floor', !packs && 'packing invalid, or two the same',
      !sidesOk && 'side pattern'].filter(Boolean).join(', '));
 }
 
@@ -89,17 +101,17 @@ const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools',
 console.log('difficulty');
 {
   const measured = read('difficulty.json');
-  check('every level was measured, with at least 10,000 solves', L.every(l => measured[l.id] && measured[l.id].wins >= 10000) &&
-    Object.keys(measured).length === L.length);
+  check('every level was measured, with at least 10,000 solves', L.every(l => measured[l.id] && measured[l.id].wins >= 10000));
+  check('and with the sides it has now', L.every(l => measured[l.id].s === l.s.join(' ')));
   check('src/ratings.js holds the measured efforts', L.every(l => l.effort === +(measured[l.id].moves / measured[l.id].wins).toFixed(1)));
   check('the levels run from the least effort to the most', L.every((l, i) => i === 0 || l.effort >= L[i - 1].effort));
   check('ratings never go down and run from 1.0 to 5.9', L.every((l, i) => i === 0 || l.rating >= L[i - 1].rating) &&
     L[0].rating === 1 && L[L.length - 1].rating === 5.9);
+  check('no jump: each level takes at most 2.5 times the effort of the one before, after the first five', L.every((l, i) => i < 5 || l.effort < 2.5 * L[i - 1].effort));
   check('stars are the whole part of the rating, and begin at the steps', L.every(l => l.stars === Math.floor(l.rating) &&
     l.effort >= LV.STEPS[l.stars - 1] && l.effort < LV.STEPS[l.stars]));
   const per = [1, 2, 3, 4, 5].map(k => L.filter(l => l.stars === k).length);
-  check('the first group is the smallest, the second the next, the others about equal',
-    per[0] < per[1] && per[1] < Math.min(...per.slice(2)) && Math.max(...per.slice(2)) - Math.min(...per.slice(2)) <= 3, per.join(' '));
+  check('every star has 20 levels', per.every(k => k === 20), per.join(' '));
   // the simulation itself, on puzzles easy enough to replay in a moment
   const { simulate } = require('../tools/difficulty.js');
   const ids = ['windowpane', 'shelf', 'column', 'top', 'center', 'right'];
@@ -114,15 +126,15 @@ const REDUCE = { shelf: 'windowpane', column: 'shelf', center: 'column', right: 
 {
   const cat = new Map(read('L9.json').strategies.map(x => [x.name, x]));
   const { reducesTo } = require('../tools/build_nine.js');
-  const NEW = L.filter(l => l.n === 9);
+  const NEW = NINES.filter(l => l.ids.length === 1);
   check('up to 8 squares: reduces-to matches the paper\'s list', L.filter(l => l.n < 9).every(l => (REDUCE[l.id] || null) === l.reducesTo));
   check('8 squares: the computed reduction gives the paper\'s list',
     F.STRATEGIES[8].every(st => reducesTo(st.terms, 8) === (REDUCE[st.id] || null)));
-  check('9 squares: reduces-to is the computed reduction', NEW.every(l => reducesTo(cat.get(l.id).terms, 9) === l.reducesTo),
+  check('9 squares, one winner: reduces-to is the computed reduction', NEW.every(l => reducesTo(cat.get(l.id).terms, 9) === l.reducesTo),
     `${NEW.filter(l => l.reducesTo).length} reduce, ${NEW.filter(l => !l.reducesTo).length} do not`);
-  check('9 squares: every puzzle is the catalogue\'s witness', NEW.every(l => l.s.join() === cat.get(l.id).witness.join()));
+  check('9 squares, one winner: every puzzle is the catalogue\'s witness', NEW.every(l => l.s.join() === cat.get(l.id).witness.join()));
   check('a level links back exactly when the strategy it reduces to comes earlier', L.every(l => {
-    const from = l.reducesTo ? L.find(x => x.id === l.reducesTo).level : null;
+    const from = l.reducesTo ? L.find(x => x.ids.includes(l.reducesTo)).level : null;
     return l.buildsOn === (from && from < l.level ? from : null);
   }), `${L.filter(l => l.buildsOn).length} links`);
 }

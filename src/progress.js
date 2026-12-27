@@ -3,11 +3,11 @@
  *
  * One JSON record under the key 'square-packing.v3':
  *   { v: 3,
- *     levels: { "<strategy id>": { seen, solved, best, bestMs } },
- *     current: <strategy id of the level the Levels screen opens on>,
- *     prefs: { lang, labels, theme, advanced, freeN },
+ *     levels: { "<level id>": { seen, solved, best, bestMs } },
+ *     current: <id of the level the Levels screen opens on>,
+ *     prefs: { lang, labels, theme, advanced, freeN, ways },
  *     serve: <Free play deck state from serve.js, or null> }
- * Levels are kept by strategy id, not by number, so they can be put in another order without
+ * Levels are kept by id (levels.js), not by number, so they can be put in another order without
  * touching anyone's progress.  The functions below take level numbers.
  * A level record: seen = its answer or puzzle was shown; solved = times solved; best = fewest
  * hints used on a solve (5 = solved after seeing the answer); bestMs = fastest solve.
@@ -40,10 +40,10 @@
     'epsilon lambda kappa upsilon sigma gamma iota alpha delta zeta mu eta xi').split(' ');
   const MAX_HINTS = 5;          // 4 hints; 5 = the answer was shown
   const PREF_DEFAULTS = Object.freeze({
-    lang: null, labels: 'value', theme: 'auto', advanced: false, freeN: 7,
+    lang: null, labels: 'value', theme: 'auto', advanced: false, freeN: 7, ways: 'any',
   });
   const PREF_CHOICES = {
-    labels: ['value', 'index', 'none'], theme: ['auto', 'dark', 'light'],
+    labels: ['value', 'index', 'none'], theme: ['auto', 'dark', 'light'], ways: ['any', '1', '2', '3'],
   };
 
   function fresh() {

@@ -3,13 +3,15 @@
 const F = require('../src/formula.js');
 const BANK = require('../src/bank.js');
 const S = require('../src/serve.js');
-const LV = require('../src/levels.js');
+const NINE = require('../src/nine.js');
 
 let failures = 0;
 function check(name, ok, detail) {
   if (!ok) failures++;
   console.log(`  [${ok ? 'OK ' : 'BAD'}] ${name}${detail ? '  ' + detail : ''}`);
 }
+// the class of serve.js for an analysed puzzle
+const kind = a => (a.cls === 'tied' && a.winners.length > 2 ? 'many' : a.cls);
 let seed = 20261019;
 const rnd = k => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * k); };
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
@@ -29,11 +31,12 @@ console.log('1. Every bank seed is what its key says');
         const a = F.analyze(s);
         // the one exception to the window: a 9-square strategy whose only seed is its witness
         const inWindow = s[0] >= lo && s[0] <= hi ||
-          (n === 9 && c === 'u' && list.length === 1 && s.join() === LV.byStrategy(9, id).s.join());
+          (n === 9 && c === 'u' && list.length === 1 && s.join() === NINE[id.slice(4) - 1][3].join());
         const ok = s.length === n && s.reduce(gcd) === 1 && inWindow
           && !seen.has(s.join(','))
           && (c === 'u' ? a.cls === 'unique' && a.winners[0] === id
-            : c === 't' ? a.cls === 'tied' && a.winners.includes(id)
+            : c === 't' ? a.winners.length === 2 && a.cls === 'tied' && a.winners.includes(id)
+            : c === 'm' ? [3, 4].includes(a.winners.length) && a.cls === 'tied' && a.winners.includes(id)
             : a.cls === 'free' && a.attribution.strategies.includes(id));
         seen.add(s.join(','));
         if (!ok && bad.length < 5) bad.push(`n=${n} ${key} (${s})`);
@@ -69,7 +72,7 @@ for (const n of [9, 8, 7]) {
       continue;
     }
     dealt.push(r.id);
-    if (a.cls !== r.cls || !a.winners.includes(r.id)) wrong++;
+    if (kind(a) !== r.cls || !a.winners.includes(r.id)) wrong++;
   }
   const m = F.STRATEGIES[n].length;
   let perm = true, repeat = false;
@@ -99,11 +102,18 @@ console.log('\n3. Seeds');
     list.push(r.s.join(','));
   }
   check('no seed repeats before its pool is used up (3,000 draws)', early === 0, `${early}`);
-  const mix = { unique: 0, tied: 0, free: 0 };
+  const mix = { unique: 0, tied: 0, many: 0, free: 0 };
   const st5 = S.newState();
   for (let k = 0; k < 3000; k++) mix[S.next(st5, 8, rnd).cls]++;
-  check('the class mix is close to 80/10/10', Math.abs(mix.unique / 30 - 80) < 4 && Math.abs(mix.tied / 30 - 10) < 3 && Math.abs(mix.free / 30 - 10) < 3,
+  check('the class mix is close to 70/10/10/10', Math.abs(mix.unique / 30 - 70) < 4 && ['tied', 'many', 'free'].every(c => Math.abs(mix[c] / 30 - 10) < 3),
         JSON.stringify(mix));
+  for (const n of [7, 8, 9]) for (const w of S.waysFor(n)) {
+    const st = S.newState(), m = S.idsFor(n, { 1: 'u', 2: 't', 3: 'm' }[w]).length, ids = new Set();
+    let bad = 0;
+    for (let k = 0; k < m; k++) { const r = S.next(st, n, rnd, w); ids.add(r.id); if (kind(F.analyze(r.s)) !== S.WAYS[w]) bad++; }
+    check(`n=${n}, asked for ${w === '3' ? '3 or 4' : w} winning: always so, and each of its ${m} strategies once a pass`, !bad && ids.size === m, `${bad}, ${ids.size}`);
+  }
+  check('the choice is offered at 7, 8 and 9 squares', [4, 5, 6].every(n => !S.waysFor(n).length) && [7, 8, 9].every(n => S.waysFor(n).join('') === '123'));
 
   for (const n of [4, 5, 6]) {
     let bad = 0;
@@ -111,7 +121,7 @@ console.log('\n3. Seeds');
     for (let k = 0; k < 300; k++) {
       const r = S.next(st4, n, rnd);
       const a = F.analyze(r.s);
-      if (a.cls !== r.cls) bad++;
+      if (kind(a) !== r.cls) bad++;
     }
     check(`n=${n} draws are correctly classed`, bad === 0, `${bad}`);
   }

@@ -1,9 +1,11 @@
 /*
- * levels.js — the 179 levels of the default game, in play order.
+ * levels.js — the 100 levels of the default game, in play order.
  *
- * One level per strategy: the windowpane, shelf and column (4, 5, 6 squares), the three
- * 7-square strategies, the 23 8-square strategies and the 150 9-square strategies.  Each level
- * has one puzzle, fixed for good, in which that strategy is the only winner.
+ * The first 29 puzzles belong to the strategies for 4 to 8 squares: the windowpane, shelf and
+ * column (4, 5, 6 squares), the three 7-square and the 23 8-square strategies.  In each, that
+ * strategy is the only winner.  The other 71 have nine squares (src/picks.js, chosen by
+ * tools/pick_levels.js): in 58 of them two to four strategies win, which makes them easier;
+ * three easy ones and the last ten levels have a single winner.  Together they show all 150 nine-square strategies.
  *
  * Order and stars come from one measured number, the effort of the puzzle (src/ratings.js, made
  * by tools/difficulty.js): how many squares a simulated player puts down, failed tries included,
@@ -11,27 +13,29 @@
  *   rating   1.0 to 5.9: the stars, then how far the level is towards the next star, on a
  *            logarithmic scale (equal steps multiply the effort by the same factor)
  *   stars    the whole part of the rating.  STEPS holds the efforts where each star begins,
- *            chosen so that the groups grow: a short first one, so the first is soon finished
- * Saved progress goes by strategy id (progress.js), so new ratings may reorder the levels.
+ *            such that every star has 20 levels
+ * A level's id is its winning strategies joined by '+'.  Saved progress goes by id
+ * (progress.js), so new ratings may reorder the levels.
  *
  * reducesTo: a strategy "reduces" when deleting the smallest square turns its cost into the
  * cost of a strategy with one square fewer (for n = 8 this is the comparison of (3.2) with the
  * seven-square costs (1.2) in the eight-square paper; for n = 9 tools/build_nine.js computes
- * it).  A level links back to that strategy's level if it comes earlier.
+ * it).  A level with one winner links back to the first level of that strategy if it is earlier.
  *
  * Puzzles: for 7 and 8 squares, a seed in which the strategy wins outright (the showcase seeds
  * of v0.1.0's strategy tour), except psi, which uses the smallest puzzle whose four smallest
  * sides are equal (frame 46 instead of 82); for 5 and 6 squares the smallest puzzle with all
- * sides different in which the strategy wins outright; for 9 squares the witnesses of the
- * square-packing-catalog.  test/levels.test.js checks every claim made here.
+ * sides different in which the strategy wins outright; for 9 squares and one winner the
+ * witnesses of the square-packing-catalog.  test/levels.test.js checks every claim made here.
  *
- * Browser global: SPLevels (needs SPNine, SPRatings).  Node: module.exports.
+ * Browser global: SPLevels (needs SPNine, SPPicks, SPRatings).  Node: module.exports.
  */
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const NINE = node ? require('./nine.js') : root.SPNine;
-  const EFFORT = node ? require('./ratings.js') : root.SPRatings;     // id -> squares put down
+  const PICKS = node ? require('./picks.js') : root.SPPicks;          // [winners, sides, frame]
+  const EFFORT = node ? require('./ratings.js') : root.SPRatings;     // level id -> squares put down
 
   // [strategy id, squares, reduces to (id or null), sides, frame L*]
   const ROWS = [
@@ -65,14 +69,10 @@
     ['eta', 8, null, [24, 22, 19, 16, 14, 13, 10, 9], 50],
     ['xi', 8, null, [25, 13, 12, 11, 10, 9, 8, 7], 39],
   ];
-  NINE.forEach(([terms, , reducesTo, s], k) => {
-    // the puzzle's frame is the strategy's cost: its largest term
-    const L = Math.max(...terms.split(' ').map(t => [...t].reduce((v, i) => v + s[i], 0)));
-    ROWS.push(['nine' + (k + 1), 9, reducesTo, s, L]);
-  });
+  for (const [id, s, L] of PICKS) ROWS.push([id, 9, id.includes('+') ? null : NINE[id.slice(4) - 1][2], s, L]);
 
   // the effort where 1, 2, 3, 4, 5 stars begin, and the top of the scale
-  const STEPS = [4, 300, 700, 1700, 5000, 100000];
+  const STEPS = [4, 300, 700, 1700, 5000, 11000];
   const MAX_STARS = STEPS.length - 1;
   function rate(effort) {
     let k = MAX_STARS;
@@ -86,12 +86,11 @@
     .sort((a, b) => a.effort - b.effort || a.k - b.k)
     .map(({ id, n, reducesTo, s, L, effort }, i) => {
       const rating = rate(effort);
-      return { level: i + 1, id, n, stars: Math.floor(rating), rating, effort, reducesTo, s: Object.freeze(s.slice()), L };
+      return { level: i + 1, id, ids: Object.freeze(id.split('+')), n, stars: Math.floor(rating), rating, effort, reducesTo, s: Object.freeze(s.slice()), L };
     });
   // the level a reducing strategy builds on, if the player meets it first
-  const byId = new Map(LEVELS.map(l => [l.id, l]));
   const LIST = Object.freeze(LEVELS.map(l => {
-    const from = l.reducesTo && byId.get(l.reducesTo).level;
+    const from = l.reducesTo && LEVELS.find(x => x.ids.includes(l.reducesTo)).level;
     return Object.freeze(Object.assign({}, l, { buildsOn: from && from < l.level ? from : null }));
   }));
 
@@ -101,8 +100,8 @@
     MAX_STARS, STEPS,
     /** Level by number (1-based), or undefined. */
     get(level) { return LIST[level - 1]; },
-    /** Level whose strategy is `id` at n squares, or undefined. */
-    byStrategy(n, id) { return LIST.find(l => l.n === n && l.id === id); },
+    /** The first level in which strategy `id` for n squares wins, or undefined. */
+    byStrategy(n, id) { return LIST.find(l => l.n === n && l.ids.includes(id)); },
   };
   if (node) module.exports = api;
   else root.SPLevels = api;

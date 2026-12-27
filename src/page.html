@@ -156,6 +156,7 @@ main {
 .stars svg { width: 22px; height: 22px; }
 .goal { margin: 0; font: 800 50px/1.03 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
 .goal-sub { margin: 0; font-size: 20px; color: var(--ink-2); }
+.ways { margin: 0; font-size: 16px; color: var(--muted); }
 
 .progress { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; color: var(--muted); }
 .timer { font-variant-numeric: tabular-nums; }
@@ -389,6 +390,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       <div class="level-line"><span id="level-label"></span><span class="stars" id="stars" role="img"></span><span id="rating" aria-hidden="true"></span></div>
       <h2 class="goal" id="goal"></h2>
       <p class="goal-sub" id="goal-sub"></p>
+      <p class="ways" id="ways" hidden></p>
       <button type="button" class="text-btn" id="builds-on" hidden></button>
     </section>
 
@@ -413,6 +415,11 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
         <div class="option"><span id="free-n-label" data-i18n="free.howMany">How many squares?</span>
           <div class="n-chips" id="n-chips" role="group" aria-labelledby="free-n-label">
             <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button>
+          </div>
+        </div>
+        <div class="option" id="ways-option"><span id="ways-label" data-i18n="free.ways">How many strategies work?</span>
+          <div class="n-chips" id="ways-chips" role="group" aria-labelledby="ways-label">
+            <button type="button" data-ways="any" data-i18n="opt.any">Any</button><button type="button" data-ways="1">1</button><button type="button" data-ways="2">2</button><button type="button" data-ways="3">3–4</button>
           </div>
         </div>
         <button type="button" class="btn primary" id="new-puzzle" data-i18n="free.newRandom">New random puzzle</button>
@@ -442,9 +449,9 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       <ol class="hints" id="hints" aria-live="polite" hidden></ol>
       <button type="button" class="text-btn" id="clear-hints" data-i18n="btn.clearHints" hidden>Clear hints</button>
       <section class="answer" id="answer" hidden>
+        <div class="tabs" id="tabs" role="tablist" data-i18n-aria="aria.tabs" aria-label="Optimal strategies" hidden></div>
         <p class="answer-plain" id="answer-plain"></p>
         <div id="answer-tech">
-        <div class="tabs" id="tabs" role="tablist" data-i18n-aria="aria.tabs" aria-label="Optimal strategies" hidden></div>
         <p class="strategy" id="strategy"></p>
         <div class="formula" id="formula"></div>
         <div class="defs" id="defs"></div>
@@ -564,6 +571,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
 <script>/*INLINE:reveal.js*/</script>
 <script>/*INLINE:bank.js*/</script>
 <script>/*INLINE:serve.js*/</script>
+<script>/*INLINE:picks.js*/</script>
 <script>/*INLINE:ratings.js*/</script>
 <script>/*INLINE:levels.js*/</script>
 <script>/*INLINE:progress.js*/</script>
@@ -689,6 +697,10 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     }
     $('goal').textContent = T('goal.fit', { n: seed.n });
     $('goal-sub').textContent = T('goal.frame', { L: seed.L });
+    // how many strategies win: always told for a level
+    const k = seed.winners.length;
+    $('ways').hidden = !lv || !k;
+    $('ways').textContent = !k ? '' : k === 1 ? T('level.way1') : T('level.wayK', { k });
     const next = lv && puzzle.solved;
     $('skip-label').textContent = T(next ? 'btn.nextLevel' : lv ? 'btn.skip' : 'btn.new');
     $('skip-btn').classList.toggle('primary', !!next);
@@ -798,14 +810,16 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     $('answer-plain').innerHTML = plain ? RV.why(seed, ans.positions).html : '';
     const tabs = $('tabs');
     tabs.textContent = '';
-    tabs.hidden = !ans.tabs.length;
-    ans.tabs.forEach((tt, k) => {
+    // without the mathematics the tabs are just numbered, and left out when there are many
+    const show = plain && ans.tabs.length > 4 ? [] : ans.tabs;
+    tabs.hidden = !show.length;
+    show.forEach((tt, k) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(k === ans.index));
-      b.textContent = tt.name;
-      b.title = tt.id;
+      b.textContent = plain ? T('ans.way', { k: k + 1 }) : tt.name;
+      if (!plain) b.title = tt.id;
       b.addEventListener('click', () => showAnswer(k));
       tabs.appendChild(b);
     });
@@ -924,7 +938,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   function newPuzzle() {
     err.textContent = '';
     // every strategy at this size in turn, mostly with one winner (serve.js WEIGHTS)
-    const r = SV.next(serveState, prefs.freeN);
+    const r = SV.next(serveState, prefs.freeN, null, prefs.ways);
     save();
     load(r.s);
   }
@@ -946,8 +960,23 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
       b.setAttribute('aria-pressed', String(+b.dataset.n === prefs.freeN));
       b.setAttribute('aria-label', T('opt.nsq', { n: +b.dataset.n }));
     }
+    // the choice is offered where there is one; elsewhere every puzzle is of the same kind
+    const ways = SV.waysFor(prefs.freeN);
+    $('ways-option').hidden = !ways.length;
+    for (const b of $('ways-chips').querySelectorAll('button')) {
+      const w = b.dataset.ways;
+      b.disabled = w !== 'any' && !ways.includes(w);
+      b.setAttribute('aria-pressed', String(w === (ways.includes(prefs.ways) ? prefs.ways : 'any')));
+    }
     $('adv-switch').setAttribute('aria-checked', String(!!prefs.advanced));
   }
+  $('ways-chips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ways]');
+    if (!b || b.disabled) return;
+    prefs.ways = b.dataset.ways;
+    save();
+    newPuzzle();
+  });
   $('n-chips').addEventListener('click', e => {
     const b = e.target.closest('button[data-n]');
     if (!b) return;

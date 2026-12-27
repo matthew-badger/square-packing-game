@@ -3,14 +3,15 @@
 // The seed bank.  For every n = 4..8 it scans all primitive sorted tuples with
 // s_0 in WINDOW (ties allowed) and files each tuple under the keys it can be served for:
 //   u:<id>  unique   -- strategy <id> is the only winner, strictly above L*_{n-1}
-//   t:<id>  tied     -- <id> is one of two or more winners, strictly above L*_{n-1}
+//   t:<id>  tied     -- <id> is one of two winners, strictly above L*_{n-1}
+//   m:<id>  many     -- <id> is one of three or four winners, strictly above L*_{n-1}
 //   f:<id>  free     -- L*_n = L*_{n-1}; <id> is the strategy binding at the smallest level
 //                       m with L*_m = L*_n (pair, shelf, column, top, center or right)
 // For each key it keeps up to K tuples with distinct sides and K with a repeated side,
 // at most one per value of s_0, best first:
 //   unique         larger relative depth min(up, down) / L*, where down = L* - L*_{n-1} and
 //                  up = (smallest strategy value above L*) - L*
-//   tied           fewer winners, then larger relative depth
+//   tied, many     larger relative depth
 //   free           fewer strategies that fit, then a larger margin L* - L*_{m-1} at the
 //                  binding level
 // One s_0 window for every strategy keeps the size of the numbers from giving away which
@@ -21,7 +22,8 @@
 // strategy's witness scaled to that s_0 and moves a few sides by one or two units at a time,
 // keeping the strategy the only winner and never losing more than a little depth.  Every tuple
 // met on the way is filed under its keys as above, and K9 are kept instead of K.  The keys f:
-// also get walks from the 8-square seeds with a ninth square added.  The random numbers are
+// also get walks from the 8-square seeds with a ninth square added.  The keys m: are filled
+// from tools/tied_pool.json (tools/tied_pool.js) instead.  The random numbers are
 // fixed, so a rerun writes the same file.
 'use strict';
 const fs = require('fs');
@@ -77,8 +79,8 @@ function consider(s) {
       const score = Math.min(up, mn - floor) / mn;
       const winners = levels[n].filter((st, i) => vals[i] === mn).map(st => st.id);
       if (winners.length === 1) file(n, 'u:' + winners[0], s, score);
-      // tied: as few winners as possible (two is a real choice; ten is noise), then depth
-      else for (const id of winners) file(n, 't:' + id, s, score - 1000 * (winners.length - 2));
+      // more than four is noise
+      else if (winners.length <= 4) for (const id of winners) file(n, (winners.length === 2 ? 't:' : 'm:') + id, s, score);
       return { key: winners.length === 1 ? 'u:' + winners[0] : 't:', score };
     }
   }
@@ -140,7 +142,7 @@ for (let n = 4; n <= 8; n++) {
   for (let s0 = WINDOW9[0]; s0 <= WINDOW9[1]; s0++) {
     NINE.forEach((row, k) => walk(scaled(row[3], s0), 'u:nine' + (k + 1), STEPS9, 0.002));
     for (const key of Object.keys(pools[8])) {
-      if (key.startsWith('t:')) continue;
+      if (key.startsWith('t:') || key.startsWith('m:')) continue;
       const seeds = [...pools[8][key].d.values()].sort((a, b) => b.score - a.score);
       if (!seeds.length) continue;
       const s8 = scaled(seeds[rnd(Math.min(5, seeds.length))].s, s0), L8 = F.Lstar(s8);
@@ -149,6 +151,7 @@ for (let n = 4; n <= 8; n++) {
       walk([...s8, t], 'f:' + key.slice(2), STEPS9 / 5, 0.01);
     }
   }
+  for (const { s } of require('./tied_pool.json')) if (s[0] >= WINDOW9[0] && s[0] <= WINDOW9[1]) consider(s);
   // a strategy that is never the only winner in this window: its witness, whatever the size
   NINE.forEach((row, k) => {
     if (pools[9]['u:nine' + (k + 1)]) return;

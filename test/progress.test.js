@@ -28,7 +28,7 @@ console.log('loading');
 }
 {
   const raw = { v: 3, current: 'nonsense', levels: { [at(1)]: { solved: 2, best: 1, bestMs: 5000 }, [at(2)]: { solved: 'x' }, [at(3)]: { seen: true },
-    [at(4)]: { solved: 1, best: 9 }, nine151: { solved: 1 }, 5: { solved: 1 } }, prefs: { labels: 'nope', lang: '<b>', advanced: 'yes', freeN: 10, theme: 'neon', snap: 'lattice' } };
+    [at(4)]: { solved: 1, best: 9 }, nine151: { solved: 1 }, 5: { solved: 1 } }, prefs: { labels: 'nope', lang: '<b>', advanced: 'yes', freeN: 10, ways: 7, theme: 'neon', snap: 'lattice' } };
   const st = P.load(store({ [P.KEY]: JSON.stringify(raw) }));
   check('a damaged record keeps only well-formed fields',
     P.get(st, 1).solved === 2 && P.get(st, 1).best === 1 && P.get(st, 1).bestMs === 5000 &&

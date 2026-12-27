@@ -61,12 +61,13 @@ function audit(a, k) {
   return { ans, probs };
 }
 
-console.log('1. Every level puzzle (one per strategy)');
+console.log('1. Every level puzzle, with every way to win');
 for (const w of LV.LEVELS) {
   const a = F.analyze(w.s);
   const { ans, probs } = audit(a, 0);
+  for (let k = 1; k < a.reveal.length; k++) probs.push(...audit(a, k).probs);
   check(`${String(w.level).padStart(2)} ${w.id.padStart(10)} (${w.s.join(',')})`,
-        (w.n === 4 || (a.cls === 'unique' && ans.title.id === w.id)) && probs.length === 0,
+        (w.n === 4 || (a.reveal.map(x => x.id).join('+') === w.id && ans.title.id === w.ids[0])) && probs.length === 0,
         probs.join('; ') + `  bars ${ans.chains.map(c => c.axis + ':' + c.label + '=' + c.sum).join(' ')}`);
 }
 
