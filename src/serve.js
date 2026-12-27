@@ -73,10 +73,10 @@
     return CLASSES.filter(c => idsFor(n, PREFIX[c]).length);
   }
 
-  /** The keys of WAYS a player can choose at n squares: those there are seeds for. */
+  /** The keys of WAYS a player can choose at n squares.  Below 8 every puzzle has one winner: no choice. */
   function waysFor(n) {
-    if (n < 7) return [];
-    return Object.keys(WAYS).filter(k => idsFor(n, PREFIX[WAYS[k]]).length);
+    const ways = Object.keys(WAYS).filter(k => idsFor(n, PREFIX[WAYS[k]]).length);
+    return ways.length > 1 ? ways : [];
   }
 
   /*

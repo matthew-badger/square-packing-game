@@ -40,8 +40,8 @@ add a language.
   tray; **Skip** moves on. When the frame is full, the solved card gives the time and the
   plain reason the frame cannot be smaller, with those lines of squares ringed on the board.
 - **Free play** serves random puzzles of 4 to 9 squares (every strategy at that size in
-  turn) or plays side lengths you type. From 7 squares on you can choose how many strategies
-  work: one is hardest, three or four easiest. With **Advanced** on, the answer also names the
+  turn) or plays side lengths you type. Up to 7 squares a single strategy works; from 8 on
+  you can choose how many do: one is hardest, three or four easiest. With **Advanced** on, the answer also names the
   strategy and shows its formula and the full strategy table.
 - The **menu** lists the levels (a solved level shows its packing), moves the packing
   (push, turn, mirror, shuffle), and holds the display settings: colours (automatic, dark,

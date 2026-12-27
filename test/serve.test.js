@@ -50,7 +50,8 @@ console.log('1. Every bank seed is what its key says');
   check('n=9 has unique and tied seeds for all 150 strategies', S.idsFor(9, 'u').length === 150 && S.idsFor(9, 't').length === 150,
         `${S.idsFor(9, 'u').length}, ${S.idsFor(9, 't').length}`);
   check('n=9 has free seeds for all 29 smaller strategies', S.idsFor(9, 'f').length === 29, `${S.idsFor(9, 'f').length}`);
-  check('n=7 has unique and tied seeds for all 3', u7.length === 3 && S.idsFor(7, 't').length === 3);
+  check('n=7 has unique seeds for all 3', u7.length === 3);
+  check('up to 7 squares no seed has two working strategies', [5, 6, 7].every(n => Object.values(BANK[n]).flat().every(s => F.analyze(s).winners.length === 1)));
   console.log(`   free-seed floor strategies: n=5 ${S.idsFor(5, 'f')}; n=6 ${S.idsFor(6, 'f')}; n=7 ${S.idsFor(7, 'f')}; n=8 ${f8}`);
   const minU = Math.min(...u8.map(id => BANK[8]['u:' + id].length));
   console.log(`   smallest unique pool at n=8: ${minU} seeds`);
@@ -107,13 +108,19 @@ console.log('\n3. Seeds');
   for (let k = 0; k < 3000; k++) mix[S.next(st5, 8, rnd).cls]++;
   check('the class mix is close to 70/10/10/10', Math.abs(mix.unique / 30 - 70) < 4 && ['tied', 'many', 'free'].every(c => Math.abs(mix[c] / 30 - 10) < 3),
         JSON.stringify(mix));
-  for (const n of [7, 8, 9]) for (const w of S.waysFor(n)) {
+  for (const n of [8, 9]) for (const w of S.waysFor(n)) {
     const st = S.newState(), m = S.idsFor(n, { 1: 'u', 2: 't', 3: 'm' }[w]).length, ids = new Set();
     let bad = 0;
     for (let k = 0; k < m; k++) { const r = S.next(st, n, rnd, w); ids.add(r.id); if (kind(F.analyze(r.s)) !== S.WAYS[w]) bad++; }
     check(`n=${n}, asked for ${w === '3' ? '3 or 4' : w} winning: always so, and each of its ${m} strategies once a pass`, !bad && ids.size === m, `${bad}, ${ids.size}`);
   }
-  check('the choice is offered at 7, 8 and 9 squares', [4, 5, 6].every(n => !S.waysFor(n).length) && [7, 8, 9].every(n => S.waysFor(n).join('') === '123'));
+  {
+    const st7 = S.newState();
+    let tied = 0;
+    for (const w of ['any', '1', '2', '3']) for (let k = 0; k < 300; k++) if (F.analyze(S.next(st7, 7, rnd, w).s).winners.length !== 1) tied++;
+    check('n=7: one working strategy, whatever was asked for at a larger size', !tied, `${tied}`);
+  }
+  check('the choice is offered at 8 and 9 squares only', [4, 5, 6, 7].every(n => !S.waysFor(n).length) && [8, 9].every(n => S.waysFor(n).join('') === '123'));
 
   for (const n of [4, 5, 6]) {
     let bad = 0;

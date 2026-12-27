@@ -5,6 +5,7 @@
 //   u:<id>  unique   -- strategy <id> is the only winner, strictly above L*_{n-1}
 //   t:<id>  tied     -- <id> is one of two winners, strictly above L*_{n-1}
 //   m:<id>  many     -- <id> is one of three or four winners, strictly above L*_{n-1}
+//   (t: and m: only from n = 8 on: smaller puzzles always have one winner)
 //   f:<id>  free     -- L*_n = L*_{n-1}; <id> is the strategy binding at the smallest level
 //                       m with L*_m = L*_n (pair, shelf, column, top, center or right)
 // For each key it keeps up to K tuples with distinct sides and K with a repeated side,
@@ -32,6 +33,7 @@ const F = require('../src/formula.js');
 
 const WINDOW = [12, 30];
 const K = 10;
+const TIES_FROM = 8;
 const WINDOW9 = [32, 64], K9 = 4, STEPS9 = 2500;
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 
@@ -79,8 +81,8 @@ function consider(s) {
       const score = Math.min(up, mn - floor) / mn;
       const winners = levels[n].filter((st, i) => vals[i] === mn).map(st => st.id);
       if (winners.length === 1) file(n, 'u:' + winners[0], s, score);
-      // more than four is noise
-      else if (winners.length <= 4) for (const id of winners) file(n, (winners.length === 2 ? 't:' : 'm:') + id, s, score);
+      // more than four is noise, and small puzzles are easy enough with one
+      else if (n >= TIES_FROM && winners.length <= 4) for (const id of winners) file(n, (winners.length === 2 ? 't:' : 'm:') + id, s, score);
       return { key: winners.length === 1 ? 'u:' + winners[0] : 't:', score };
     }
   }
