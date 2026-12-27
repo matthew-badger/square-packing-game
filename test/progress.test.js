@@ -75,6 +75,21 @@ console.log('solving');
   check('save and load round-trip', P.save(s, st) && JSON.stringify(P.load(s)) === JSON.stringify(st));
 }
 
+console.log('one attempt');
+{
+  let at = P.newAttempt();
+  check('a new attempt is clean', at.hints === 0 && !at.answered && !at.solved);
+  P.noteHint(at, 2); P.noteHint(at, 1);
+  check('the furthest hint counts', at.hints === 2);
+  P.noteAnswer(at);
+  check('seeing the answer before solving counts', at.answered);
+  at = P.newAttempt();
+  P.noteHint(at, 1);
+  at.solved = true;
+  P.noteAnswer(at); P.noteHint(at, 3);
+  check('after the solve, comparing with the standard packing or a hint changes nothing', !at.answered && at.hints === 1);
+}
+
 console.log('carrying over v0.1.0');
 {
   const v1 = {

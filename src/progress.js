@@ -157,6 +157,16 @@
     return { first, fewerHints: !first && fewerHints, faster: !first && faster };
   }
 
+  /*
+   * One attempt at a puzzle, from loading it to the first solve.  hints = the furthest hint
+   * used, answered = the standard packing was shown, solved = the squares were all in once.
+   * What happens after the solve is not part of the attempt: comparing with the standard
+   * packing or opening a hint then changes nothing.
+   */
+  function newAttempt() { return { hints: 0, answered: false, solved: false }; }
+  function noteHint(at, k) { if (!at.solved) at.hints = Math.max(at.hints, k); }
+  function noteAnswer(at) { if (!at.solved) at.answered = true; }
+
   function solvedCount(st) {
     let k = 0;
     for (let l = 1; l <= LV.COUNT; l++) if (isSolved(st, l)) k++;
@@ -166,6 +176,7 @@
   const api = {
     KEY, V1, MAX_HINTS, PREF_DEFAULTS,
     fresh, clean, load, save, fromV1,
+    newAttempt, noteHint, noteAnswer,
     markSeen, recordSolve, isSolved, solvedCount, nextUnsolved,
   };
   if (node) module.exports = api;

@@ -597,8 +597,9 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   applyTheme();
 
   let seed = null, tab = 0, hintData = null;
-  // hints: how many were used (counts for the record); shown: how many are on screen now
-  let puzzle = { hints: 0, shown: 0, answered: false, solved: false };
+  // the attempt (progress.js: hints used, answer seen, solved) and how many hints are on screen
+  const newPuzzleState = () => Object.assign(PG.newAttempt(), { shown: 0 });
+  let puzzle = newPuzzleState();
   let playing = { kind: 'level', level: saved.current };
   const board = new B.Board($('board'), update);
 
@@ -634,7 +635,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     const a = F.analyze(sides);
     seed = a;
     hintData = RV.hints(a, 0);
-    puzzle = { hints: 0, shown: 0, answered: false, solved: false };
+    puzzle = newPuzzleState();
     if (!opts.level) playing = { kind: 'free' };
     // New puzzle keeps to the number of squares on the board
     if (playing.kind === 'free' && prefs.freeN !== a.n) { prefs.freeN = a.n; save(); }
@@ -707,7 +708,8 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
     answerBtn.textContent = T(st.revealed ? 'btn.backToYours'
       : st.solved ? 'btn.compare' : 'btn.showAnswer');
     renderSolved(st);
-    $('hint-btn').hidden = st.solved && !st.revealed;   // nothing left to hint at
+    // nothing left to hint at: the squares are in, or were and the standard packing is up
+    $('hint-btn').hidden = st.revealed ? puzzle.solved : st.solved;
     if (st.revealed) {
       stopTimer(false);
       $('progress').textContent = T('prog.showing');
@@ -767,7 +769,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   // ------------------------------------------------------------------ answer
   function showAnswer(k) {
     tab = k;
-    puzzle.answered = true;
+    PG.noteAnswer(puzzle);
     if (playing.kind === 'level') { PG.markSeen(saved, playing.level); save(); }
     const ans = RV.answer(seed, k);
     board.reveal(ans.positions, ans.chains);
@@ -850,7 +852,7 @@ kbd { font: 600 13px var(--font-mono); border: 1px solid var(--line-2); border-b
   $('hint-btn').addEventListener('click', () => {
     if (puzzle.shown >= hintData.steps.length) return;
     puzzle.shown++;
-    puzzle.hints = Math.max(puzzle.hints, puzzle.shown);
+    PG.noteHint(puzzle, puzzle.shown);
     renderHints();
   });
   $('clear-hints').addEventListener('click', () => {
